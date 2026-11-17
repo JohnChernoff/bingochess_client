@@ -1,0 +1,188 @@
+import 'dart:convert';
+import 'package:flutter_chess_board/flutter_chess_board.dart';
+import 'package:zug_utils/zug_utils.dart';
+import 'package:zugclient/zug_area.dart';
+import 'package:zugclient/zug_fields.dart';
+import 'package:zugclient/zug_model.dart';
+import 'package:zugclient/zug_user.dart';
+import 'bingo_fields.dart';
+import 'bingo_model.dart';
+import 'chess_game.dart';
+
+class BingoCard {
+  final int dim;
+  final UniqueName playerName;
+  final List<BingoSquare> squares;
+  BingoCard(this.playerName,this.squares,this.dim);
+
+  Iterable<BingoSquare> getChecked() {
+    return squares.where((sqr) => sqr.checked > 0);
+  }
+}
+
+class BingoSquare {
+  final int checked;
+  final String pieceType;
+  final String chessSqr;
+  final String label;
+
+  BingoSquare(this.chessSqr, this.pieceType, this.checked)
+      : label = switch (pieceType) {
+    "P" => "I",
+    "N" => "K",
+    "B" => "J",
+    "R" => "L",
+    "Q" => "M",
+    "K" => "N",
+    String() => pieceType,
+  } + chessSqr.toLowerCase();
+
+  bool get isChecked => checked > 0;
+}
+
+enum GamePhase{pregame,running,finished,unknown}
+
+class BingoUser extends ZugUser {
+  int gold, bingos, games;
+  BingoUser(super.uName, super.loggedIn, this.gold, this.bingos, this.games);
+  factory BingoUser.fromData(MsgData data) {
+    final (uName,loggedIn) = ZugUser.parseUserData(data);
+    return BingoUser(
+      uName,
+      loggedIn,
+      (data['gold'] ?? 0) as int,
+      (data['bingos'] ?? 0) as int,
+      (data['games'] ?? 0) as int,
+    );
+  }
+
+  @override
+  String toString() {
+    return "${super.toString()}, gold: $gold, bingos: $bingos, games: $games";
+  }
+}
+
+class BingoPlayer extends Occupant<BingoUser> {
+  PlayerColor? side;
+  int seconds;
+  bool winner;
+  BingoPlayer(super.user,super.away,super.banned,super.creator,String? sideStr,this.seconds,this.winner)
+      : side = ZugUtils.enumFromString(PlayerColor.values,sideStr?.toLowerCase());
+
+  factory BingoPlayer.fromData(MsgData data) {
+    final (away,banned,creator) = Occupant.parseOccupantData(data);
+    return BingoPlayer(BingoUser.fromData(data[fieldUser]),
+        away, banned, creator,
+        (data[BingoFields.side]) as String?,
+        (data[BingoFields.seconds] ?? 0) as int,
+        (data[BingoFields.winner] ?? false) as bool
+    );
+  }
+
+  @override
+  String toString() {
+    return "[${super.toString()}, color: $side, seconds: $seconds, winner: $winner]";
+  }
+
+}
+
+class BingoGame extends Area {
+  @override
+  GamePhase phase = GamePhase.pregame;
+  String? fen;
+  int? ante,pot;
+  int? seconds,incr;
+  List<BingoCard> cards = [];
+  bool playing = false;
+  List<BingoPlayer> players = [];
+  ChessGame? chessGame;
+  ChessBoardController chessBoardController = ChessBoardController();
+
+  @override
+  void setPhase(dynamic p) => phase = switch(p as String) {
+    "pregame" => GamePhase.pregame,
+    "running" => GamePhase.running,
+    "finished" => GamePhase.finished,
+    String() => GamePhase.unknown
+  };
+
+  BingoGame(super.data);
+
+  @override
+  bool updateArea(Map<String,dynamic> data) {
+    update(data);
+    return super.updateArea(data);
+  }
+
+  //TODO: create squareChanged() to reduce spam
+  void update(MsgData data,{ BingoModel? model } ) { //print("game data:\n ${jsonEncode(data)}\n\n\n");
+
+    final occupants = data[fieldOccupants];
+    if (occupants is List<dynamic>) players = Occupant.getOccupants(occupants, BingoPlayer.fromData);
+
+    final fenData = data[BingoFields.fen];
+    if (fenData is String) {
+      fen = fenData;
+      final white = getPlayerBySide(PlayerColor.white);
+      final black = getPlayerBySide(PlayerColor.black);
+      chessGame = ChessGame(
+        initialFen: fen ?? startFEN,
+        bName: black?.user.uName.name,
+        bClock: black?.seconds,
+        wName: white?.user.uName.name,
+        wClock: white?.seconds,
+      );
+    }
+
+    final playingData = data[BingoFields.playingGame];
+    if (playingData is bool) playing = playingData;
+
+    final potData = data[BingoFields.pot];
+    if (potData is int) pot = potData;
+
+    final gameConfigs = data[BingoFields.config];
+    if (gameConfigs is MsgData) {
+      ante = gameConfigs[BingoFields.ante] as int;
+      seconds = gameConfigs[BingoFields.seconds] as int;
+      incr = gameConfigs[BingoFields.inc] as int;
+    }
+
+    final cardList = data[BingoFields.cards];
+    if (cardList is List<dynamic>) {
+      cards.clear();
+      for (dynamic cardData in cardList) {
+        List<BingoSquare> sqrList = [];
+        List<dynamic> squareList = cardData[BingoFields.squares];
+        for (dynamic square in squareList) {
+          sqrList.add(BingoSquare(
+            square[BingoFields.square] == "NONE" ? "?" : square[BingoFields.square],
+            square[BingoFields.pieceType] == "NONE" ? "" : square[BingoFields.pieceType],
+            square[BingoFields.checked],
+          ));
+        }
+        cards.add(BingoCard(UniqueName.fromData(cardData[fieldUniqueName]), sqrList,gameConfigs[BingoFields.boardSize] as int));
+      }
+    }
+
+  }
+
+  List<BingoCard> getBoardsByUser(UniqueName? name) {
+    return cards.where((board) => board.playerName.eq(name)).toList();
+  }
+
+  List<BingoCard> getOtherBoards(UniqueName? name) {
+    return cards.where((board) => !board.playerName.eq(name)).toList();
+  }
+
+  BingoPlayer? getPlayerByName(UniqueName name) => players.where((p) => p.user.uName == name).firstOrNull;
+  BingoPlayer? getPlayerBySide(PlayerColor side) => players.where((p) => p.side == side).firstOrNull;
+
+  @override
+  String toString() {
+    return "FEN: $fen, players: $players";
+  }
+
+  @override
+  List<Enum> getPhases() => GamePhase.values;
+
+}

@@ -1,0 +1,105 @@
+import 'package:zug_utils/zug_dialogs.dart';
+import 'package:zugclient/zug_app.dart';
+import 'package:zugclient/zug_area.dart';
+import 'package:zugclient/zug_fields.dart';
+import 'package:zugclient/zug_model.dart';
+import 'package:zugclient/zug_user.dart';
+import 'bingo_fields.dart';
+import 'bingo_game.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_chess_board/flutter_chess_board.dart';
+import 'dialogs.dart';
+
+class BingoModel extends ZugModel {
+
+  BingoGame get currentGame => currentArea as BingoGame;
+  SquareCoord? _selectedSquare;
+  SquareCoord? get selectedSquare => _selectedSquare;
+  set selectedSquare(SquareCoord? coord) {
+    _selectedSquare = coord;
+    notifyListeners();
+  }
+  AssetSource coolClip = AssetSource("audio/clips/cool.mp3");
+  AssetSource defeatClip = AssetSource("audio/clips/defeat.mp3");
+  AssetSource victoryClip = AssetSource("audio/clips/victory.mp3");
+  AssetSource dingClip = AssetSource("audio/clips/ding.mp3");
+  AssetSource doinkClip = AssetSource("audio/clips/doink.mp3");
+  AssetSource moveClip = AssetSource("audio/clips/move.mp3");
+
+  BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
+    modelName = "BingoClient";
+    addFunctions({
+      GameMsg.top : handleTop,
+      GameMsg.goodCheck : handleGoodCheck,
+      GameMsg.badCheck : handleBadCheck,
+      GameMsg.victory : handleVictory,
+      GameMsg.defeat : handleDefeat,
+      GameMsg.newMove : handleNewMove,
+      GameMsg.errNotTurn : handleErrTurn,
+    });
+    checkRedirect("lichess.org");
+  }
+
+  @override
+  Area createArea(data) {
+    return BingoGame(data);
+  }
+
+  @override
+  void handleJoin(MsgData data) {}
+
+  @override
+  void handleStart(MsgData data, {autoSwitch = true}) {
+    super.handleStart(data,autoSwitch: true);
+    playAudio(AssetSource("audio/tracks/game_start.mp3"));
+  }
+
+  void handleTop(data) {
+    playAudio(AssetSource("audio/tracks/bingo_high_score.mp3"));
+    TopDialog(zugAppNavigatorKey.currentContext!,data["users"] as List<dynamic>).raise().then((onValue) {
+      startShuffle();
+    });
+  }
+
+  void handleGoodCheck(data) { //print("Playing Good Check");
+    if (currentArea == getOrCreateArea(data)) {
+      playAudio(dingClip,clip: true, pauseCurrentTrack: false);
+    }
+  }
+
+  void handleBadCheck(data) { //print("Playing Bad Check");
+    if (currentArea == getOrCreateArea(data)) {
+      playAudio(doinkClip, clip: true, pauseCurrentTrack: false);
+    }
+  }
+
+  void handleVictory(data) {
+    if (currentArea == getOrCreateArea(data)) {
+      playAudio(coolClip,clip: true).then((onValue) { //print("Next...");
+        playAudio(victoryClip, clip: true).then((onData) { //print("finished clips");
+        });
+      });
+    }
+  }
+
+  void handleDefeat(data) {
+    if (currentArea == getOrCreateArea(data)) {
+      playAudio(defeatClip,clip: true,pauseCurrentTrack: false);
+    }
+  }
+
+  void handleErrTurn(data) {
+    ZugDialogs.popup("Not your turn!");
+  }
+
+  void handleNewMove(data) {
+    if (currentArea == getOrCreateArea(data)) {
+      UniqueName pName = UniqueName.fromData(data[fieldOccupant]);
+      final msg = "New move: ${data[BingoFields.pan]} ($pName)";
+      print("New Move: $msg");
+      addAreaMsg(msg, currentArea.id);
+      if (!pName.eq(userName)) playAudio(moveClip,clip: true, pauseCurrentTrack: false);
+    }
+  }
+
+}

@@ -1,0 +1,52 @@
+const buttPath = "assets/images/buttons";
+
+enum GameMsg {
+  gameWin,
+  gameLose,
+  top,
+  instaBingo,
+  goodCheck,
+  badCheck,
+  victory,
+  defeat,
+  newMove,
+  errNotTurn,
+  updateChessGame,
+  resign,
+  draw
+}
+
+class BingoFields {
+  static String id = "id",
+      cards = "cards",
+      squares = "squares",
+      square = "square",
+      checked = "checked",
+      pieceType = "pieceType",
+      boardSize = "dim",
+      ante = "ante",
+      pot = "pot",
+      fen = "fen",
+      san = "san",
+      pan = "pan",
+      gold = "gold",
+      bingos = "bingos",
+      games = "games",
+      winner = "winner",
+      blackTime = "bClock",
+      whiteTime = "wClock",
+      side = "side",
+      seconds = "seconds",
+      inc = "inc",
+      style = "style",
+      dim = "dim",
+      row = "row",
+      col = "col",
+      numTop = "numTop",
+      playerName = "playerName",
+      move = "move",
+      playingGame = "playingGame",
+      confRematch = "confirmRematch",
+      confDraw = "confirmDraw",
+      config = "config";
+}
