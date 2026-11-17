@@ -94,9 +94,8 @@ class BingoModel extends ZugModel {
 
   void handleNewMove(data) {
     if (currentArea == getOrCreateArea(data)) {
-      UniqueName pName = UniqueName.fromData(data[fieldOccupant]);
+      final pName = UniqueName.fromData(data[fieldOccupant]);
       final msg = "New move: ${data[BingoFields.pan]} ($pName)";
-      print("New Move: $msg");
       addAreaMsg(msg, currentArea.id);
       if (!pName.eq(userName)) playAudio(moveClip,clip: true, pauseCurrentTrack: false);
     }

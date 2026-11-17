@@ -6,11 +6,12 @@ const String startFEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 
 
 class ChessGame {
   ChessBoardController controller = ChessBoardController();
-  final Map<PlayerColor,String?> playerName = {}, playerTitle = {};
+  final Map<PlayerColor,UniqueName?> playerName = {};
+  final Map<PlayerColor,String?> playerTitle = {};
   final Map<PlayerColor,int?> playerRating = {}, playerClock = {};
   PlayerColor? orientation;
 
-  ChessGame({String initialFen = startFEN,String? bName, String? bTitle, int? bRating, int? bClock, String? wName, String? wTitle, int? wRating, int? wClock}) {
+  ChessGame({String initialFen = startFEN,UniqueName? bName, String? bTitle, int? bRating, int? bClock, UniqueName? wName, String? wTitle, int? wRating, int? wClock}) {
     controller.loadFen(initialFen);
     playerName[PlayerColor.black] = bName;
     playerTitle[PlayerColor.black] = bTitle;
@@ -57,8 +58,9 @@ class ChessGame {
   }
 
   PlayerColor? getUserColor(UniqueName? uName) {
-    if (playerName[PlayerColor.white] == uName?.name) return PlayerColor.white;
-    if (playerName[PlayerColor.black] == uName?.name) return PlayerColor.black;
+    if (uName == null) return null;
+    if (playerName[PlayerColor.white]?.eq(uName) ?? false) return PlayerColor.white;
+    if (playerName[PlayerColor.black]?.eq(uName) ?? false) return PlayerColor.black;
     return null;
   }
 }

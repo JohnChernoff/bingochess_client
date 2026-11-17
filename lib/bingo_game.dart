@@ -64,9 +64,9 @@ class BingoUser extends ZugUser {
 
 class BingoPlayer extends Occupant<BingoUser> {
   PlayerColor? side;
-  int seconds;
+  int time;
   bool winner;
-  BingoPlayer(super.user,super.away,super.banned,super.creator,String? sideStr,this.seconds,this.winner)
+  BingoPlayer(super.user,super.away,super.banned,super.creator,String? sideStr,this.time,this.winner)
       : side = ZugUtils.enumFromString(PlayerColor.values,sideStr?.toLowerCase());
 
   factory BingoPlayer.fromData(MsgData data) {
@@ -74,14 +74,14 @@ class BingoPlayer extends Occupant<BingoUser> {
     return BingoPlayer(BingoUser.fromData(data[fieldUser]),
         away, banned, creator,
         (data[BingoFields.side]) as String?,
-        (data[BingoFields.seconds] ?? 0) as int,
+        (((data[BingoFields.millis] ?? 0) as double)).toInt(),
         (data[BingoFields.winner] ?? false) as bool
     );
   }
 
   @override
   String toString() {
-    return "[${super.toString()}, color: $side, seconds: $seconds, winner: $winner]";
+    return "[${super.toString()}, color: $side, seconds: $time, winner: $winner]";
   }
 
 }
@@ -97,6 +97,10 @@ class BingoGame extends Area {
   List<BingoPlayer> players = [];
   ChessGame? chessGame;
   ChessBoardController chessBoardController = ChessBoardController();
+
+  static const int clockUnitMillis = 1;  // server sends player.time in ms; use 1000 if it's real seconds
+  DateTime clockStamp = DateTime.now();
+  PlayerColor? get clockSide =>_sideToMove();  // side to move as of the last clock sync
 
   @override
   void setPhase(dynamic p) => phase = switch(p as String) {
@@ -115,11 +119,13 @@ class BingoGame extends Area {
   }
 
   //TODO: create squareChanged() to reduce spam
-  void update(MsgData data,{ BingoModel? model } ) { //print("game data:\n ${jsonEncode(data)}\n\n\n");
-
+  void update(MsgData data,{ BingoModel? model } ) {
+    //print("game data:\n ${jsonEncode(data)}\n\n\n");
     final occupants = data[fieldOccupants];
-    if (occupants is List<dynamic>) players = Occupant.getOccupants(occupants, BingoPlayer.fromData);
-
+    if (occupants is List<dynamic>) {
+      players = Occupant.getOccupants(occupants, BingoPlayer.fromData);
+      clockStamp = DateTime.now();
+    }
     final fenData = data[BingoFields.fen];
     if (fenData is String) {
       fen = fenData;
@@ -127,10 +133,10 @@ class BingoGame extends Area {
       final black = getPlayerBySide(PlayerColor.black);
       chessGame = ChessGame(
         initialFen: fen ?? startFEN,
-        bName: black?.user.uName.name,
-        bClock: black?.seconds,
-        wName: white?.user.uName.name,
-        wClock: white?.seconds,
+        bName: black?.user.uName,
+        bClock: black?.time,
+        wName: white?.user.uName,
+        wClock: white?.time,
       );
     }
 
@@ -143,7 +149,7 @@ class BingoGame extends Area {
     final gameConfigs = data[BingoFields.config];
     if (gameConfigs is MsgData) {
       ante = gameConfigs[BingoFields.ante] as int;
-      seconds = gameConfigs[BingoFields.seconds] as int;
+      seconds = gameConfigs[BingoFields.millis] as int;
       incr = gameConfigs[BingoFields.inc] as int;
     }
 
@@ -176,6 +182,28 @@ class BingoGame extends Area {
 
   BingoPlayer? getPlayerByName(UniqueName name) => players.where((p) => p.user.uName == name).firstOrNull;
   BingoPlayer? getPlayerBySide(PlayerColor side) => players.where((p) => p.side == side).firstOrNull;
+
+  PlayerColor? _sideToMove() {
+    final parts = fen?.split(' ');
+    if (parts == null || parts.length < 2) return null;
+    return parts[1] == 'w' ? PlayerColor.white : PlayerColor.black;
+  }
+
+  bool isTicking(BingoPlayer p) => playing && p.side != null && p.side == clockSide;
+
+  int remainingMillis(BingoPlayer p) {
+    var ms = p.time; // * clockUnitMillis;
+    if (isTicking(p)) ms -= DateTime.now().difference(clockStamp).inMilliseconds;
+    return ms < 0 ? 0 : ms;
+  }
+
+  BingoPlayer? playerNamed(UniqueName? n) => players.where((p) => p.user.uName.eq(n)).firstOrNull;
+
+  (UniqueName?, UniqueName?) seats(UniqueName? me) {
+    final bottomSide = chessGame?.getOrientation(me) ?? PlayerColor.white;
+    final topSide = bottomSide == PlayerColor.white ? PlayerColor.black : PlayerColor.white;
+    return (getPlayerBySide(topSide)?.user.uName, getPlayerBySide(bottomSide)?.user.uName);
+  }
 
   @override
   String toString() {

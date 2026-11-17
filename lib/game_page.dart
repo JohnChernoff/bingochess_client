@@ -19,9 +19,30 @@ class _GamePageState extends State<GamePage> {
     final BingoGame game = widget.model.currentGame;
     final UniqueName? me = widget.model.userName;
     final myCard = game.getBoardsByUser(me).firstOrNull;
+    final otherCards = game.getOtherBoards(me);
 
-    final board = ChessBoardWidget(widget.model, 500);
-    final bingo = myCard == null ? const SizedBox.shrink() : BingoBoardWidget(myCard, size: 360);
+    final board = SizedBox(
+      width: 500,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          ChessBoardWidget(widget.model, 500),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+
+    final cards = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (myCard != null) BingoBoardWidget(myCard, size: 360),
+        for (final other in otherCards) ...[
+          const SizedBox(height: 16),
+          BingoBoardWidget(other, size: 240, compact: true),
+        ],
+      ],
+    );
 
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth > 950;
@@ -31,8 +52,8 @@ class _GamePageState extends State<GamePage> {
           child: Flex(
             direction: wide ? Axis.horizontal : Axis.vertical,
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [board, const SizedBox(width: 24, height: 24), bingo],
+            crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [board, const SizedBox(width: 24, height: 24), cards],
           ),
         ),
       );

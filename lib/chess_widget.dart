@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
+import 'bingo_clock.dart';
 import 'bingo_fields.dart';
 import 'bingo_model.dart';
 import 'chess_game.dart';
@@ -8,7 +9,8 @@ class ChessBoardWidget extends StatefulWidget {
   final double boardSize, infoHeight, borderWidth;
   final BingoModel model;
 
-  const ChessBoardWidget(this.model,this.boardSize, {super.key, this.infoHeight = 24, this.borderWidth = 0});
+  const ChessBoardWidget(this.model, this.boardSize,
+      {super.key, this.infoHeight = 36, this.borderWidth = 0});   // 24 is tight for a clock
 
   @override
   State<StatefulWidget> createState() => _ChessBoardWidgetState();
@@ -18,7 +20,8 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
 
     @override
     Widget build(BuildContext context) {
-      ChessGame? game = widget.model.currentGame.chessGame;
+      final bingo = widget.model.currentGame;
+      ChessGame? game = bingo.chessGame;
       if (game == null) return const Text("Ergh");
       cb.PlayerColor bottomColor = game.getOrientation(widget.model.userName);
       cb.PlayerColor topColor = bottomColor == cb.PlayerColor.white ? cb.PlayerColor.black : cb.PlayerColor.white;
@@ -30,32 +33,23 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
           width:  widget.boardSize,
           height:  widget.boardSize,
           child: Center( child: Column(children: [
-            TextBox("${game.getTurn() == topColor ? "***" : ""} ${ game.getPlayerString(topColor)}",
-                borderWidth: 0, //widget.client.currentGame.lastTurn == Turn.black ? 1 : 0,
-                height:  widget.infoHeight,
-                Colors.black,
-                txtCol: Colors.white), //widget.client.currentGame.lastTurn == Turn.black ? Colors.green : Colors.white),
+            PlayerClock(bingo, topColor, height: widget.infoHeight),
             cb.ChessBoard(
               controller:  game.controller,
               boardOrientation: bottomColor,
               size:  widget.boardSize - ((widget.infoHeight  +  widget.borderWidth) * 2),
               boardColor: cb.BoardColor.darkBrown,
               blackPieceColor: Colors.white,
-              onMove: (from,to,prom) {
-                if (game.getTurn() != game.getUserColor(widget.model.userName)) {
-                  game.controller.undoMove();
-                }
+              onMove: (from,to,prom) { //print("FEN: ${bingo.fen}"); print(bingo.clockSide); print(game.getUserColor(widget.model.userName));
+                game.controller.undoMove();
+                //return;
                 widget.model.areaCmd(GameMsg.newMove,data: {BingoFields.move : "$from$to${prom ?? ''}"});
               },
               onSquareSelect: (sqr,selected) {
                 if (selected) { setState(() { widget.model.selectedSquare = sqr; }); }
               },
             ),
-            TextBox("${game.getTurn() == bottomColor ? "***" : ""} ${game.getPlayerString(bottomColor)}",
-                borderWidth: 0, //widget.client.currentGame.lastTurn == Turn.white ? 1 : 0,
-                height: widget.infoHeight,
-                Colors.black,
-                txtCol: Colors.white), //widget.client.currentGame.lastTurn == Turn.white ? Colors.green : Colors.white),
+              PlayerClock(bingo, bottomColor, height: widget.infoHeight),
           ])));
     }
 }

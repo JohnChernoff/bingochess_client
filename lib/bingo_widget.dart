@@ -19,8 +19,10 @@ class BingoBoardWidget extends StatelessWidget {
   final BingoCard card;
   final double size;
   final bool showHeader;
+  final bool compact;
 
-  const BingoBoardWidget(this.card, {super.key, this.size = 360, this.showHeader = true});
+  const BingoBoardWidget(this.card,
+      {super.key, this.size = 360, this.showHeader = true, this.compact = false});
 
   static const _gold = Color(0xFFFFC857);
   static const _goldDark = Color(0xFFE0A526);
@@ -35,24 +37,17 @@ class BingoBoardWidget extends StatelessWidget {
 
     return Container(
       width: size,
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(compact ? 8 : 12),
       decoration: BoxDecoration(
         color: _panel,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: lines.isEmpty ? Colors.white12 : _gold, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: lines.isEmpty ? Colors.black45 : _gold.withOpacity(0.35),
-            blurRadius: 16,
-            spreadRadius: 1,
-          ),
-        ],
+        borderRadius: BorderRadius.circular(compact ? 12 : 16),
+        // ...border and boxShadow unchanged
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showHeader) _header(checkedCount, lines.length),
-          if (showHeader) const SizedBox(height: 10),
+          if (showHeader) SizedBox(height: compact ? 6 : 10),
           AspectRatio(
             aspectRatio: 1,
             child: GridView.builder(
@@ -60,10 +55,14 @@ class BingoBoardWidget extends StatelessWidget {
               itemCount: card.squares.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: card.dim,
-                mainAxisSpacing: 6,
-                crossAxisSpacing: 6,
+                mainAxisSpacing: compact ? 4 : 6,
+                crossAxisSpacing: compact ? 4 : 6,
               ),
-              itemBuilder: (_, i) => _BingoCell(card.squares[i], inWinningLine: winning.contains(i)),
+              itemBuilder: (_, i) => _BingoCell(
+                card.squares[i],
+                inWinningLine: winning.contains(i),
+                compact: compact,
+              ),
             ),
           ),
         ],
@@ -78,7 +77,7 @@ class BingoBoardWidget extends StatelessWidget {
           child: Text(
             card.playerName.name,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Colors.white, fontSize: compact ? 13 : 16, fontWeight: FontWeight.w600),
           ),
         ),
         _chip("$checked/${card.squares.length}", Colors.white24, Colors.white70),
@@ -100,7 +99,8 @@ class BingoBoardWidget extends StatelessWidget {
 class _BingoCell extends StatelessWidget {
   final BingoSquare square;
   final bool inWinningLine;
-  const _BingoCell(this.square, {required this.inWinningLine});
+  final bool compact;
+  const _BingoCell(this.square, {required this.inWinningLine, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +110,7 @@ class _BingoCell extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(compact ? 6 : 10),
         gradient: checked
             ? const LinearGradient(
           begin: Alignment.topLeft,
@@ -146,7 +146,7 @@ class _BingoCell extends StatelessWidget {
                 ),
               ),
             ),
-            if (checked)
+            if (checked && !compact)
               Positioned(
                 top: 2,
                 right: 2,

@@ -36,7 +36,7 @@ class BingoFields {
       blackTime = "bClock",
       whiteTime = "wClock",
       side = "side",
-      seconds = "seconds",
+      millis = "seconds",
       inc = "inc",
       style = "style",
       dim = "dim",
