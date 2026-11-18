@@ -1,6 +1,7 @@
 const buttPath = "assets/images/buttons";
 
 enum GameMsg {
+  demoStart,
   gameWin,
   gameLose,
   top,

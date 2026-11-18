@@ -14,11 +14,18 @@ class BingoLobby extends StatelessWidget {
     return Column(children: [
       ElevatedButton(onPressed: () => model.seekArea(data: {
           BingoFields.dim : 5,
-          BingoFields.millis : 30,
+          BingoFields.millis : 300,
           BingoFields.inc : 2,
           BingoFields.style : "simple",
           BingoFields.ante : 1
-      }), child: ZugUtils.buttonImg(path: buttPath, "seek"))
+      }), child: ZugUtils.buttonImg(path: buttPath, "seek")),
+      ElevatedButton(onPressed: () => model.send(GameMsg.demoStart, data: {
+        BingoFields.dim : 5,
+        BingoFields.millis : 300,
+        BingoFields.inc : 2,
+        BingoFields.style : "simple",
+        BingoFields.ante : 1
+      }), child: ZugUtils.buttonImg(path: buttPath, "demo"))
     ]);
 
   }
