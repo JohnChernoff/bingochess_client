@@ -994,7 +994,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "8400fe5841d57922918b4a5d7b83a94cb86ce694"
+      resolved-ref: "2c08ece1c7a8dba382f9ea06000b5af117757245"
       url: "https://github.com/JohnChernoff/zug_utils"
     source: git
     version: "0.1.0"

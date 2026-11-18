@@ -101,4 +101,25 @@ class BingoModel extends ZugModel {
     }
   }
 
+  @override
+  void handleResponseRequest(MsgData data) {
+    super.handleResponseRequest(data);                     // registers the canceller
+    final type = data[fieldResponseType] as String;
+    if (type == BingoFields.confRematch) {
+      final canceller = dialogTracker[type];                 // grab it now, the handlers remove it later
+      final timeout = (data[fieldTimeout] ?? 20) as int;
+      ZugDialogs.confirm("Rematch?",
+          canceller: canceller, confirmStr: "Rematch", cancelStr: "Leave", seconds: timeout)
+          .then((ok) {
+        if (canceller?.value == null) {                      // null means the user clicked; otherwise the server closed it
+          areaCmd(ClientMsg.response,data: {
+            fieldResponseType : BingoFields.confRematch,
+            fieldResponse : ok
+          });
+        }
+      });
+    }
+  }
+
 }
+
