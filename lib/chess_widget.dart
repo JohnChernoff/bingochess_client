@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
+import 'package:zug_utils/zug_utils.dart';
 import 'bingo_clock.dart';
 import 'bingo_fields.dart';
 import 'bingo_model.dart';
@@ -49,7 +50,7 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
                 if (selected) { setState(() { widget.model.selectedSquare = sqr; }); }
               },
             ),
-              PlayerClock(bingo, bottomColor, height: widget.infoHeight),
+            PlayerClock(bingo, bottomColor, height: widget.infoHeight),
           ])));
     }
 }

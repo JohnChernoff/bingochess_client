@@ -35,17 +35,17 @@ class HelpPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Chess meets bingo. Play a normal game of chess, but race to '
-                      'complete a line on your bingo board.',
+                  'Chess and Bingo, together at last. Play a game of chess against either another player (via the seek button), '
+                      'or stockfish (via the demo button).  While doing so, you can also race to complete a line on your bingo card.',
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 16),
                 const _SectionCard(
                   icon: Icons.grid_on,
-                  title: 'Your bingo board',
+                  title: 'Your bingo card',
                   children: [
                     Text(
-                      'Each game you get a bingo board. Every square shows a chess '
+                      'Each game you get a bingo card. Every square shows a chess '
                           'coordinate and, sometimes, a piece.',
                     ),
                     SizedBox(height: 12),

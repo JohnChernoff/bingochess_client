@@ -40,6 +40,11 @@ class GameApp extends ZugApp {
   Widget createLobbyPage(ZugModel model) => BingoLobby(model as BingoModel);
 
   @override
+  Widget createSplashPage(ZugModel model, {List<LoginType> allowedLoginTypes = LoginType.values}) {
+    return super.createSplashPage(model, allowedLoginTypes: [LoginType.none,LoginType.lichess]);
+  }
+
+  @override
   List<ZugPage> stockPages() {
     final pages = super.stockPages();
     pages.add(

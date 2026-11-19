@@ -1,6 +1,8 @@
 import 'package:bingochess_client/chess_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:zug_utils/zug_utils.dart';
 import 'package:zugclient/zug_user.dart';
+import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
 import 'bingo_widget.dart';
@@ -29,6 +31,10 @@ class _GamePageState extends State<GamePage> {
           const SizedBox(height: 8),
           ChessBoardWidget(widget.model, 500),
           const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => widget.model.areaCmd(GameMsg.resign),
+            child: const Text("resign",style: TextStyle(color: Colors.white70)) //ZugUtils.buttonImg(path: buttPath, 'resign'),
+          ),
         ],
       ),
     );
