@@ -20,6 +20,15 @@ class BingoCard {
   }
 }
 
+enum BingoStyle {
+  simple,
+  cross,
+  freeEdge,
+  rings,
+  all,
+  blank;
+}
+
 class BingoSquare {
   final int checked;
   final String pieceType;

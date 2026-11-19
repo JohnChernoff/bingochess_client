@@ -1,12 +1,16 @@
 import 'dart:developer';
+import 'package:bingochess_client/help_page.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:zug_utils/zug_utils.dart';
+import 'package:zugclient/options_page.dart';
 import 'package:zugclient/zug_app.dart';
 import 'package:zugclient/zug_model.dart';
 import 'bingo_model.dart';
 import 'game_page.dart';
 import 'lobby_page.dart';
+
+enum BingoPage { generalOptions,help }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,13 +29,24 @@ void main() {
 }
 
 class GameApp extends ZugApp {
-  GameApp(super.client, super.appName,
-      {super.key, super.logLevel = Level.INFO, super.noNavBar = true});
+  GameApp(super.model, super.appName, {super.key, super.logLevel = Level.INFO, super.noNavBar = true,
+    //super.primaryColor = Colors.greenAccent,
+    super.splashLandImgPath = "images/bingo_logo_land.png", super.splashPortImgPath = "images/bingo_logo_port.png"});
 
   @override
   Widget createMainPage(ZugModel model) => GamePage(model as BingoModel);
 
   @override
   Widget createLobbyPage(ZugModel model) => BingoLobby(model as BingoModel);
+
+  @override
+  List<ZugPage> stockPages() {
+    final pages = super.stockPages();
+    pages.add(
+      ZugPage(const Icon(Icons.settings),
+            (model) => OptionsPage(model, fromPage: PageType.lobby, scope: OptionScope.general),type: BingoPage.generalOptions));
+    pages.add(ZugPage(const Icon(Icons.help), (model) => HelpPage(model),type: BingoPage.help));
+    return pages;
+  }
 
 }

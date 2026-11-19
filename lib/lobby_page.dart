@@ -1,33 +1,163 @@
+
+import 'package:bingochess_client/style_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:zug_utils/zug_utils.dart';
 import 'bingo_fields.dart';
+import 'bingo_game.dart';
 import 'bingo_model.dart';
+import 'main.dart';
 
-class BingoLobby extends StatelessWidget {
-
+class BingoLobby extends StatefulWidget {
   final BingoModel model;
 
-  const BingoLobby(this.model,{super.key});
+  const BingoLobby(this.model, {super.key});
+
+  @override
+  State<BingoLobby> createState() => _BingoLobbyState();
+}
+
+class _BingoLobbyState extends State<BingoLobby> {
+  BingoStyle style = BingoStyle.rings;
+  int millis = 300;
+  int inc = 2;
+  int ante = 1;
+
+  final Map<BingoStyle, String> descriptions = {
+    BingoStyle.simple: 'Standard',
+    BingoStyle.cross: 'Cross',
+    BingoStyle.freeEdge: 'Free Edge',
+    BingoStyle.rings: 'Rings',
+    BingoStyle.all: 'All Pieces',
+    BingoStyle.blank: 'Blank',
+  };
+
+  Map<String, dynamic> get config => {
+    BingoFields.dim: 5,
+    BingoFields.millis: millis,
+    BingoFields.inc: inc,
+    BingoFields.style: style.name,
+    BingoFields.ante: ante,
+  };
+
+  Widget styleSelector() {
+    const styles = [
+      BingoStyle.simple,
+      BingoStyle.cross,
+      BingoStyle.freeEdge,
+      BingoStyle.rings,
+      BingoStyle.all,
+    ];
+
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      alignment: WrapAlignment.center,
+      children: styles.map((s) {
+        return BingoStyleTile(
+          style: s,
+          selected: style == s,
+          onTap: () => setState(() => style = s),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget settingsSelector() {
+    return Wrap(
+      spacing: 20,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
+      children: [
+        _setting('Time', millis, [180, 300, 600, 900],
+                (v) => setState(() => millis = v)),
+        _setting('Increment', inc, [0, 1, 2, 3, 5],
+                (v) => setState(() => inc = v)),
+        _setting('Ante', ante, [0, 1, 2, 5, 10],
+                (v) => setState(() => ante = v)),
+      ],
+    );
+  }
+
+  Widget _setting(String label, int value, List<int> values,
+      ValueChanged<int> onChanged) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        DropdownButton<int>(
+          value: value,
+          items: values.map((v) => DropdownMenuItem(
+            value: v,
+            child: Text(label == 'Time'
+                ? '${v ~/ 60} min'
+                : '$v'),
+          )).toList(),
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      ElevatedButton(onPressed: () => model.seekArea(data: {
-          BingoFields.dim : 5,
-          BingoFields.millis : 300,
-          BingoFields.inc : 2,
-          BingoFields.style : "simple",
-          BingoFields.ante : 1
-      }), child: ZugUtils.buttonImg(path: buttPath, "seek")),
-      ElevatedButton(onPressed: () => model.send(GameMsg.demoStart, data: {
-        BingoFields.dim : 5,
-        BingoFields.millis : 300,
-        BingoFields.inc : 2,
-        BingoFields.style : "simple",
-        BingoFields.ante : 1
-      }), child: ZugUtils.buttonImg(path: buttPath, "demo"))
-    ]);
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
 
+          const Text('BINGO CARD STYLE',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              legendItem(BingoStylePainter.requiredColor, 'Piece required'),
+              const SizedBox(width: 16),
+              legendItem(BingoStylePainter.king, 'King'),
+              const SizedBox(width: 16),
+              legendItem(BingoStylePainter.empty, 'Any piece'),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          styleSelector(),
+
+          const SizedBox(height: 24),
+
+          const Text('GAME SETTINGS',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          settingsSelector(),
+
+          const SizedBox(height: 24),
+
+          ElevatedButton(
+            onPressed: () => widget.model.seekArea(data: config),
+            child: ZugUtils.buttonImg(path: buttPath, 'seek'),
+          ),
+
+          const SizedBox(height: 12),
+
+          ElevatedButton(
+            onPressed: () => widget.model.send(
+                GameMsg.demoStart, data: config),
+            child: ZugUtils.buttonImg(path: buttPath, 'demo'),
+          ),
+
+          ElevatedButton(
+            onPressed: () => widget.model.gotoPage(BingoPage.generalOptions),
+            child: ZugUtils.buttonImg(path: buttPath, 'settings'),
+          ),
+
+          ElevatedButton(
+            onPressed: () => widget.model.gotoPage(BingoPage.help),
+            child: ZugUtils.buttonImg(path: buttPath, 'help'),
+          ),
+        ],
+      ),
+    );
   }
-
 }
