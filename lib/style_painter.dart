@@ -124,10 +124,10 @@ class BingoStyleTile extends StatelessWidget {
   });
 
   String get label => switch (style) {
-    BingoStyle.simple => 'Standard',
+    BingoStyle.simple => 'Simple',
     BingoStyle.cross => 'Cross',
     BingoStyle.freeEdge => 'Free Edge',
-    BingoStyle.rings => 'Rings',
+    BingoStyle.rings => 'Tournament',
     BingoStyle.all => 'All Pieces',
     BingoStyle.blank => 'Blank',
   };

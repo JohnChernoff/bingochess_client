@@ -32,15 +32,6 @@ class _BingoLobbyState extends State<BingoLobby> {
   double diff = 3.33;
   bool oppTick = false;
 
-  final Map<BingoStyle, String> descriptions = {
-    BingoStyle.simple: 'Standard',
-    BingoStyle.cross: 'Cross',
-    BingoStyle.freeEdge: 'Free Edge',
-    BingoStyle.rings: 'Rings',
-    BingoStyle.all: 'All Pieces',
-    BingoStyle.blank: 'Blank',
-  };
-
   Map<String, dynamic> get config => {
     BingoFields.dim: 5,
     BingoFields.millis: millis,
@@ -84,8 +75,7 @@ class _BingoLobbyState extends State<BingoLobby> {
                 (v) => setState(() => millis = v)),
         _setting('Increment', inc, [0, 1, 2, 3, 5],
                 (v) => setState(() => inc = v)),
-        _wheelSetting("Difficulty", diff, widget.diffMap,
-                (v) => setState(() => diff = v))
+        _difficultySetting(),
       ],
     );
   }
@@ -112,44 +102,68 @@ class _BingoLobbyState extends State<BingoLobby> {
     );
   }
 
-  Widget _wheelSetting(String label, double value, List<(String, MaterialColor, double)> valMap, ValueChanged<double> onChanged) {
-    return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Container(
-              color: Colors.black,
-              height: 135,
-              width: 110,
-              child: ListWheelScrollView(
-                physics: const FixedExtentScrollPhysics(),
-                itemExtent: 45,
-                diameterRatio: 1.5,
-                useMagnifier: true,
-                magnification: 1.25,
-                overAndUnderCenterOpacity: 0.45,
-                onSelectedItemChanged: (item) {
-                  onChanged(valMap[item].$3);
-                },
-                children: valMap.map((entry) {
-                  return Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      entry.$1,
-                      style: TextStyle(
-                        color: entry.$2,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+  Widget _difficultySetting() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth.clamp(0.0, 360.0)
+            : 360.0;
+
+        return SizedBox(
+          width: width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Bingo Card Difficulty',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Row(
+                children: widget.diffMap.map((entry) {
+                  final selected = diff == entry.$3;
+
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: GestureDetector(
+                        onTap: () => setState(() => diff = entry.$3),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? entry.$2.withValues(alpha: 0.2)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: selected
+                                  ? entry.$2
+                                  : Colors.white24,
+                              width: selected ? 2 : 1,
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Center(
+                            child: Text(
+                              entry.$1,
+                              style: TextStyle(
+                                color: entry.$2,
+                                fontWeight: selected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   );
                 }).toList(),
-              ))
-        ]
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -159,7 +173,7 @@ class _BingoLobbyState extends State<BingoLobby> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('BINGO CARD STYLE',
+          const Text('Bingo Card Style',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
 
@@ -179,48 +193,67 @@ class _BingoLobbyState extends State<BingoLobby> {
 
           const SizedBox(height: 24),
 
-          const Text('GAME SETTINGS',
-              style: TextStyle(fontWeight: FontWeight.bold)),
+          //const Text('GAME SETTINGS', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           settingsSelector(),
 
           const SizedBox(height: 24),
 
-          if (widget.model.seeking)
-            ElevatedButton(
-              onPressed: () => widget.model.cancelSeek(),
-              child: const Text("Seeking..."),
-            )
-          else
-            ElevatedButton(
-              onPressed: () => widget.model.seekArea(data: {fieldData: config}),
-              child: ZugUtils.buttonImg(path: buttPath, 'seek'),
-            ),
-
-          ElevatedButton(
-            onPressed: () => widget.model.newChallenge(data: config),
-            child: ZugUtils.buttonImg(path: buttPath, 'challenge'),
-          ),
-
-          const SizedBox(height: 12),
-
-          ElevatedButton(
-            onPressed: () => widget.model.send(
-                GameMsg.demoStart, data: config),
-            child: ZugUtils.buttonImg(path: buttPath, 'demo'),
-          ),
-
-          ElevatedButton(
-            onPressed: () => widget.model.gotoPage(BingoPage.generalOptions),
-            child: ZugUtils.buttonImg(path: buttPath, 'settings'),
-          ),
-
-          ElevatedButton(
-            onPressed: () => widget.model.gotoPage(BingoPage.help),
-            child: ZugUtils.buttonImg(path: buttPath, 'help'),
-          ),
+          actionButtList()
         ],
       ),
     );
+  }
+
+  Widget actionButtList() {
+    return Column(children: [
+      const SizedBox(height: 20),
+      SizedBox(
+        height: 260,
+        width: 260,
+        child: ListWheelScrollView(
+          itemExtent: 100,
+          physics: const FixedExtentScrollPhysics(),
+          diameterRatio: 2.5,
+          perspective: 0.003,
+          squeeze: 1.0,
+          useMagnifier: true,
+          magnification: 1.1,
+          children: [
+            ElevatedButton(
+              onPressed: widget.model.seeking
+                  ? () => widget.model.cancelSeek()
+                  : () => widget.model.seekArea(data: {fieldData: config}),
+              child: ZugUtils.buttonImg(
+                path: buttPath,
+                widget.model.seeking ? 'seeking' : 'seek',
+                imgType: widget.model.seeking ? 'gif' : 'png',
+              ),
+            ),
+
+            ElevatedButton(
+              onPressed: () => widget.model.newChallenge(data: config),
+              child: ZugUtils.buttonImg(path: buttPath, 'challenge'),
+            ),
+
+            ElevatedButton(
+              onPressed: () => widget.model.send(
+                  GameMsg.demoStart, data: config),
+              child: ZugUtils.buttonImg(path: buttPath, 'demo'),
+            ),
+
+            ElevatedButton(
+              onPressed: () => widget.model.gotoPage(BingoPage.generalOptions),
+              child: ZugUtils.buttonImg(path: buttPath, 'settings'),
+            ),
+
+            ElevatedButton(
+              onPressed: () => widget.model.gotoPage(BingoPage.help),
+              child: ZugUtils.buttonImg(path: buttPath, 'help'),
+            ),
+          ],
+        ),
+      ),
+    ]);
   }
 }
