@@ -12,7 +12,8 @@ class BingoTheme {
   static const lime = Color(0xFF8BD02A);
   static const text = Color(0xFFE8E4DA); // warm off-white
   static const textDim = Color(0xFF9A978F);
-
+  static const boardLight = Color(0xFFE8E4DA); // same warm off-white as text
+  static const boardDark = Color(0xFF2E6B64);  // muted teal
   static const radius = 8.0;
 
   /// Slab-serif display face: use for button labels and the wordmark only.

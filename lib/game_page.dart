@@ -1,8 +1,10 @@
 import 'package:bingochess_client/chess_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:zugclient/zug_user.dart';
+import 'bingo_butt.dart';
 import 'bingo_fields.dart';
 import 'bingo_game.dart';
+import 'bingo_hints.dart';
 import 'bingo_model.dart';
 import 'bingo_widget.dart';
 
@@ -20,16 +22,7 @@ class GamePage extends StatefulWidget {
 
 class _GamePageState extends State<GamePage> {
   HintType mode = HintType.noHints;
-
-  void _cycleMode() => setState(() {
-    mode = HintType.values[(mode.index + 1) % HintType.values.length];
-  });
-
-  IconData get _modeIcon => switch (mode) {
-    HintType.noHints => Icons.lightbulb_outline,
-    HintType.hints => Icons.lightbulb,
-    HintType.hintsOnly => Icons.grid_on,
-  };
+  HintSide hintSide = HintSide.mine;
 
   @override
   Widget build(BuildContext context) {
@@ -44,21 +37,13 @@ class _GamePageState extends State<GamePage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
-          ChessBoardWidget(widget.model, 500, hintType: mode),
+          ChessBoardWidget(widget.model, 500, hintType: mode, hintSide: hintSide),
           const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: () => widget.model.areaCmd(GameMsg.resign),
-            child: const Text("resign",style: TextStyle(color: Colors.white70)) //ZugUtils.buttonImg(path: buttPath, 'resign'),
-          ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            iconSize: 20,
-            color: Colors.white,
-            tooltip: 'Hints: ${mode.name}',
-            icon: Icon(_modeIcon),
-            onPressed: _cycleMode,
-          ),
-        ],
+          BingoButton('Resign', width: 120, height: 40, onTap: () => widget.model.areaCmd(GameMsg.resign)),
+          const SizedBox(height: 8),
+          HintModeSelector(value: mode, onChanged: (m) => setState(() => mode = m)),
+          const SizedBox(height: 8),
+          if (mode != HintType.noHints) HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),        ],
       ),
     );
 
@@ -87,5 +72,69 @@ class _GamePageState extends State<GamePage> {
         ),
       );
     });
+  }
+}
+
+ButtonStyle _bingoSegStyle() => SegmentedButton.styleFrom(
+  backgroundColor: BingoTheme.surface,
+  foregroundColor: BingoTheme.textDim,
+  selectedBackgroundColor: BingoTheme.teal.withValues(alpha: 0.15),
+  selectedForegroundColor: BingoTheme.teal,
+  side: const BorderSide(color: BingoTheme.border),
+  shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(BingoTheme.radius)),
+  textStyle: const TextStyle(fontSize: 13),
+);
+
+class HintModeSelector extends StatelessWidget {
+  final HintType value;
+  final ValueChanged<HintType> onChanged;
+  const HintModeSelector(
+      {super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<HintType>(
+      showSelectedIcon: false,
+      style: _bingoSegStyle(),
+      segments: const [
+        ButtonSegment(
+            value: HintType.noHints,
+            icon: Icon(Icons.lightbulb_outline, size: 16),
+            label: Text('Off')),
+        ButtonSegment(
+            value: HintType.hints,
+            icon: Icon(Icons.lightbulb, size: 16),
+            label: Text('Hints')),
+        ButtonSegment(
+            value: HintType.hintsOnly,
+            icon: Icon(Icons.grid_on, size: 16),
+            label: Text('Only')),
+      ],
+      selected: {value},
+      onSelectionChanged: (s) => onChanged(s.first),
+    );
+  }
+}
+
+class HintSideSelector extends StatelessWidget {
+  final HintSide value;
+  final ValueChanged<HintSide> onChanged;
+  const HintSideSelector(
+      {super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<HintSide>(
+      style: _bingoSegStyle(),
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(value: HintSide.mine, label: Text('Mine')),
+        ButtonSegment(value: HintSide.both, label: Text('Both')),
+        ButtonSegment(value: HintSide.theirs, label: Text('Theirs')),
+      ],
+      selected: {value},
+      onSelectionChanged: (s) => onChanged(s.first),
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'bingo_game.dart'; // wherever BingoCard / BingoSquare live
+import 'bingo_butt.dart';
+import 'bingo_game.dart';
 
 extension BingoLines on BingoCard {
   /// Index lists of every fully-checked row, column and diagonal.
@@ -24,11 +25,6 @@ class BingoBoardWidget extends StatelessWidget {
   const BingoBoardWidget(this.card,
       {super.key, this.size = 360, this.showHeader = true, this.compact = false});
 
-  static const _gold = Color(0xFFFFC857);
-  static const _goldDark = Color(0xFFE0A526);
-  static const _cellDark = Color(0xFF2A2F3A);
-  static const _panel = Color(0xFF1B1F27);
-
   @override
   Widget build(BuildContext context) {
     final lines = card.completedLines();
@@ -39,9 +35,9 @@ class BingoBoardWidget extends StatelessWidget {
       width: size,
       padding: EdgeInsets.all(compact ? 8 : 12),
       decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(compact ? 12 : 16),
-        // ...border and boxShadow unchanged
+        color: BingoTheme.surface,
+        border: Border.all(color: BingoTheme.border),
+        borderRadius: BorderRadius.circular(BingoTheme.radius),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -77,13 +73,17 @@ class BingoBoardWidget extends StatelessWidget {
           child: Text(
             card.playerName.name,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white, fontSize: compact ? 13 : 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+                color: BingoTheme.text,
+                fontSize: compact ? 13 : 16,
+                fontWeight: FontWeight.w600),
           ),
         ),
-        _chip("$checked/${card.squares.length}", Colors.white24, Colors.white70),
+        _chip("$checked/${card.squares.length}", BingoTheme.border, BingoTheme.textDim),
         if (bingos > 0) ...[
           const SizedBox(width: 6),
-          _chip(bingos == 1 ? "BINGO!" : "BINGO ×$bingos", _gold, Colors.black87),
+          _chip(bingos == 1 ? "BINGO!" : "BINGO ×$bingos",
+              BingoTheme.teal, const Color(0xFF0B1F1C)),
         ],
       ],
     );
@@ -110,21 +110,16 @@ class _BingoCell extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(compact ? 6 : 10),
-        gradient: checked
-            ? const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [BingoBoardWidget._gold, BingoBoardWidget._goldDark],
-        )
-            : null,
-        color: checked ? null : BingoBoardWidget._cellDark,
+        borderRadius: BorderRadius.circular(compact ? 6 : BingoTheme.radius),
+        color: checked
+            ? BingoTheme.teal.withValues(alpha: inWinningLine ? 0.30 : 0.15)
+            : BingoTheme.surfaceHover,
         border: Border.all(
-          color: inWinningLine ? Colors.white : (checked ? BingoBoardWidget._goldDark : Colors.white12),
-          width: inWinningLine ? 2.5 : 1,
+          color: checked ? BingoTheme.teal : BingoTheme.border,
+          width: inWinningLine ? 2.5 : (checked ? 1.5 : 1),
         ),
         boxShadow: inWinningLine
-            ? [BoxShadow(color: BingoBoardWidget._gold.withOpacity(0.6), blurRadius: 10)]
+            ? [BoxShadow(color: BingoTheme.teal.withValues(alpha: 0.4), blurRadius: 8)]
             : null,
       ),
       child: LayoutBuilder(builder: (context, c) {
@@ -141,7 +136,7 @@ class _BingoCell extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: "Chess",
                     fontSize: w * 0.42,
-                    color: checked ? Colors.black87 : Colors.white,
+                    color: checked ? BingoTheme.text : BingoTheme.text, //BingoTheme.textDim,
                   ),
                 ),
               ),
@@ -150,7 +145,7 @@ class _BingoCell extends StatelessWidget {
               Positioned(
                 top: 2,
                 right: 2,
-                child: Icon(Icons.check_circle, size: w * 0.22, color: Colors.black54),
+                child: Icon(Icons.check_circle, size: w * 0.22, color: BingoTheme.teal),
               ),
           ],
         );

@@ -1,3 +1,4 @@
+import 'package:bingochess_client/bingo_butt.dart';
 import 'package:bingochess_client/game_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
@@ -8,12 +9,14 @@ import 'bingo_model.dart';
 import 'chess_game.dart';
 
 class ChessBoardWidget extends StatefulWidget {
-  final HintType hintType;
   final double boardSize, infoHeight, borderWidth;
   final BingoModel model;
+  final HintType hintType;
+  final HintSide hintSide;
 
   const ChessBoardWidget(this.model, this.boardSize,
-      {super.key, this.infoHeight = 36, this.borderWidth = 0, this.hintType = HintType.noHints});   // 24 is tight for a clock
+      {super.key, this.infoHeight = 36, this.borderWidth = 0,
+        this.hintType = HintType.noHints, this.hintSide = HintSide.both});
 
   @override
   State<StatefulWidget> createState() => _ChessBoardWidgetState();
@@ -42,7 +45,9 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
     if (game == null) return const Text("Ergh");
     cb.PlayerColor bottomColor = game.getOrientation(widget.model.userName);
     cb.PlayerColor topColor = bottomColor == cb.PlayerColor.white ? cb.PlayerColor.black : cb.PlayerColor.white;
-    final hints = (widget.hintType == HintType.noHints) ? const <String, SquareHint>{} : computeHints(bingo, widget.model.userName);
+    final hints = (widget.hintType == HintType.noHints)
+        ? const <String, SquareHint>{}
+        : computeHints(bingo, widget.model.userName, side: widget.hintSide);
     final boardPx = widget.boardSize - ((widget.infoHeight + widget.borderWidth) * 2);
     final showPieces = widget.hintType != HintType.hintsOnly;
     return Container(
@@ -56,10 +61,12 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
             PlayerClock(bingo, topColor, height: widget.infoHeight),
             Stack(children: [
               cb.ChessBoard(
+                lightSquare: BingoTheme.boardLight,
+                darkSquare: BingoTheme.boardDark,
                 controller: showPieces ? game.controller : _blank,
                 boardOrientation: bottomColor,
                 size: boardPx,
-                boardColor: cb.BoardColor.darkBrown,
+                boardColor: cb.BoardColor.green,
                 blackPieceColor: Colors.white, //white outline
                 onMove: (from, to, prom) {
                   game.controller.undoMove();
@@ -88,7 +95,8 @@ class TextBox extends StatelessWidget {
   final Color txtCol, borderCol;
   final double borderWidth, margin;
 
-  const TextBox(this.txt, this.color, {super.key, this.width, this.height, this.txtCol = Colors.black, this.borderCol = Colors.white, this.borderWidth = 1, this.margin = 0.0});
+  const TextBox(this.txt, this.color, {super.key, this.width, this.height,
+    this.txtCol = Colors.black, this.borderCol = Colors.white, this.borderWidth = 1, this.margin = 0.0});
 
   @override
   Widget build(BuildContext context) {

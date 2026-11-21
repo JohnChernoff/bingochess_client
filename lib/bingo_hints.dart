@@ -9,7 +9,9 @@ class SquareHint {
   double mineUrgency = 0, theirsUrgency = 0;     // 0..1: how close the best line through it is to completing
 }
 
-Map<String, SquareHint> computeHints(BingoGame game, UniqueName? me) {
+enum HintSide { both, mine, theirs }
+
+Map<String, SquareHint> computeHints(BingoGame game, UniqueName? me, {HintSide side = HintSide.both}) {
   final color = game.chessGame?.getUserColor(me);
   final fen = game.fen;
   if (color == null || fen == null || !game.playing) return const {};   // spectators and pregame get nothing
@@ -29,12 +31,17 @@ Map<String, SquareHint> computeHints(BingoGame game, UniqueName? me) {
     }
   }
 
-  for (final c in game.getBoardsByUser(me)) {
-    collect(c, true);
+  if (side != HintSide.theirs) {
+    for (final c in game.getBoardsByUser(me)) {
+      collect(c, true);
+    }
   }
-  for (final c in game.getOtherBoards(me)) {
-    collect(c, false);
+  if (side != HintSide.mine) {
+    for (final c in game.getOtherBoards(me)) {
+      collect(c, false);
+    }
   }
+
   return hints;
 }
 

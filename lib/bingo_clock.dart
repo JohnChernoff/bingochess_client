@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' show PlayerColor;
+import 'bingo_butt.dart';
 import 'bingo_game.dart';
 
 class PlayerClock extends StatefulWidget {
@@ -14,9 +15,9 @@ class PlayerClock extends StatefulWidget {
 }
 
 class _PlayerClockState extends State<PlayerClock> {
-  static const _gold = Color(0xFFFFC857);
-  static const _panel = Color(0xFF1B1F27);
-  static const _red = Color(0xFFE5484D);
+  static const _onMoveColor = BingoTheme.teal;
+  static const _panelColor = BingoTheme.surface;
+  static const _lowTimeColor = Color(0xFFC73E3E); //Color(0xFFE5484D);
 
   Timer? _timer;
 
@@ -49,8 +50,10 @@ class _PlayerClockState extends State<PlayerClock> {
     final ms = widget.game.remainingMillis(p);
     final active = widget.game.isTicking(p);
     final low = active && ms < 20000;
-    final bg = !active ? _panel : (low ? _red : _gold);
-    final fg = !active ? Colors.white70 : (low ? Colors.white : Colors.black87);
+    final bg = !active ? _panelColor : (low ? _lowTimeColor : _onMoveColor);
+    final fg = !active
+        ? BingoTheme.textDim
+        : (low ? Colors.white : const Color(0xFF0B1F1C));
     final isWhite = widget.side == PlayerColor.white;
     final h = widget.height;
 
