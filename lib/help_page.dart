@@ -1,151 +1,190 @@
 import 'package:flutter/material.dart';
 import 'package:zugclient/zug_app.dart';
 import 'package:zugclient/zug_model.dart';
+import 'bingo_butt.dart'; // BingoTheme, BingoButton
 
-/// A self-contained "How to Play" page for BingoChess.
+/// "How to Play" page, styled to match the lobby.
 class HelpPage extends StatelessWidget {
   final ZugModel model;
-  const HelpPage(this.model,{super.key});
+  const HelpPage(this.model, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = ThemeData( //Theme.of(context);
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.greenAccent, brightness: Brightness.dark),
-      useMaterial3: true,
+    final backButton = BingoButton(
+      'Lobby',
+      icon: Icons.arrow_back,
+      width: 140,
+      height: 40,
+      onTap: () => model.gotoPage(PageType.lobby),
     );
-    return Theme(data: theme, child: Scaffold(
-      appBar: AppBar(title: Row(children: [
-        const Text('How to Play'),
-        const SizedBox(width: 12),
-        ElevatedButton(
-          onPressed: () => model.gotoPage(PageType.lobby),
-          child: const Text("Return to Lobby")),
-      ])),
+
+    return Scaffold(
+      backgroundColor: BingoTheme.bg,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  'BingoChess',
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Chess and Bingo, together at last. Play a game of chess against either another player (via the seek button), '
-                      'or stockfish (via the demo button).  While doing so, you can also race to complete a line on your bingo card.',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 16),
-                const _SectionCard(
-                  icon: Icons.grid_on,
-                  title: 'Your bingo card',
-                  children: [
-                    Text(
-                      'Each game you get a bingo card. Every square shows a chess '
-                          'coordinate and, sometimes, a piece.',
-                    ),
-                    SizedBox(height: 12),
-                    _LegendRow(
-                      sample: _BingoCell(coord: 'e4'),
-                      text: 'Coordinate only: move any piece to this square.',
-                    ),
-                    SizedBox(height: 8),
-                    _LegendRow(
-                      sample: _BingoCell(coord: 'f3', piece: '♞'),
-                      text: 'Coordinate + piece: you must move that kind of '
-                          'piece to this square.',
-                    ),
-                    SizedBox(height: 8),
-                    _LegendRow(
-                      sample: _BingoCell(coord: 'd4', checked: true),
-                      text: 'Checked: you have already hit this square.',
-                    ),
-                  ],
-                ),
-                const _SectionCard(
-                  icon: Icons.checklist,
-                  title: 'How to play',
-                  children: [
-                    _Step(1, 'Play chess as usual.'),
-                    _Step(2,
-                        'When one of your moves lands on a bingo square (with '
-                            'the right piece, if one is shown), that square is checked.'),
-                    _Step(3, 'Keep playing and check off more squares.'),
-                  ],
-                ),
-                const _SectionCard(
-                  icon: Icons.emoji_events,
-                  title: 'How to win',
-                  children: [
-                    _WinRow(
-                      icon: Icons.view_week,
-                      title: 'Bingo',
-                      text: 'Check five squares in a line: across, down, or '
-                          'diagonally.',
-                    ),
-                    _WinRow(
-                      icon: Icons.sports_score,
-                      title: 'Checkmate',
-                      text: 'Checkmate your opponent, just like regular chess.',
-                    ),
-                    _WinRow(
-                      icon: Icons.flag,
-                      title: 'Resignation',
-                      text: 'If your opponent resigns, you win.',
-                    ),
-                  ],
-                ),
-                const _SectionCard(
-                  icon: Icons.lightbulb_outline,
-                  title: 'Good to know',
-                  children: [
-                    _WinRow(
-                      icon: Icons.call_made,
-                      title: 'Captures count',
-                      text: 'Capturing a piece on a bingo square checks it, '
-                          'just like a quiet move.',
-                    ),
-                    _WinRow(
-                      icon: Icons.lock_outline,
-                      title: 'Checked stays checked',
-                      text: 'Once you hit a square it stays checked, even if '
-                          'your piece moves away later.',
-                    ),
-                    _WinRow(
-                      icon: Icons.filter_1,
-                      title: 'One hit is enough',
-                      text: 'Each square only needs to be hit once.',
-                    ),
-                  ],
-                ),
-                const _SectionCard(
-                  icon: Icons.visibility,
-                  title: 'Example',
-                  children: [
-                    Text(
-                      'The middle row is complete: five checked squares in a '
-                          'line. That is a bingo! Columns and diagonals work too.',
-                    ),
-                    SizedBox(height: 12),
-                    _DemoBoard(),
-                  ],
-                ),
-              ],
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(
+              color: BingoTheme.text, fontSize: 14, height: 1.4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: backButton),
+                  const SizedBox(height: 16),
+                  const _HelpHeader('How to Play'),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Chess and Bingo, together at last. Play a game of chess '
+                        'against either another player (via the seek button), '
+                        'or stockfish (via the demo button). While doing so, you '
+                        'can also race to complete a line on your bingo card.',
+                    style: TextStyle(fontSize: 15, height: 1.5),
+                  ),
+                  const SizedBox(height: 20),
+                  const _SectionCard(
+                    icon: Icons.grid_on,
+                    title: 'Your bingo card',
+                    children: [
+                      Text(
+                        'Each game you get a bingo card. Every square shows a '
+                            'chess coordinate and, sometimes, a piece.',
+                      ),
+                      SizedBox(height: 12),
+                      _LegendRow(
+                        sample: _BingoCell(coord: 'e4'),
+                        text: 'Coordinate only: move any piece to this square.',
+                      ),
+                      SizedBox(height: 8),
+                      _LegendRow(
+                        sample: _BingoCell(coord: 'f3', piece: '♞'),
+                        text: 'Coordinate + piece: you must move that kind of '
+                            'piece to this square.',
+                      ),
+                      SizedBox(height: 8),
+                      _LegendRow(
+                        sample: _BingoCell(coord: 'd4', checked: true),
+                        text: 'Checked: you have already hit this square.',
+                      ),
+                    ],
+                  ),
+                  const _SectionCard(
+                    icon: Icons.checklist,
+                    title: 'How to play',
+                    children: [
+                      _Step('Play chess as usual.'),
+                      _Step('When one of your moves lands on a bingo square '
+                              '(with the right piece, if one is shown), that '
+                              'square is checked.'),
+                      _Step('Keep playing and check off more squares.'),
+                    ],
+                  ),
+                  const _SectionCard(
+                    icon: Icons.emoji_events,
+                    title: 'How to win',
+                    children: [
+                      _InfoRow(
+                        icon: _MiniBingoIcon(),
+                        title: 'Bingo',
+                        text: 'Check five squares in a line: across, down, or diagonally.',
+                      ),
+                      _InfoRow(
+                        icon: Text('♚',
+                            style: TextStyle(fontSize: 22, height: 1, color: BingoTheme.textDim)),
+                        title: 'Checkmate',
+                        text: 'Checkmate your opponent, just like regular chess.',
+                      ),
+                      _InfoRow(
+                        icon: Icon(Icons.flag, size: 22, color: BingoTheme.textDim),
+                        title: 'Resignation',
+                        text: 'If your opponent resigns, you win.',
+                      ),
+                    ],
+                  ),
+                  const _SectionCard(
+                    icon: Icons.lightbulb_outline,
+                    title: 'Good to know',
+                    children: [
+                      _InfoRow(
+                        icon: Icon(Icons.call_made, size: 22, color: BingoTheme.textDim),
+                        title: 'Captures count',
+                        text: 'Capturing a piece on a bingo square checks it, '
+                            'just like a quiet move.',
+                      ),
+                      _InfoRow(
+                        icon: Icon(Icons.lock_outline, size: 22, color: BingoTheme.textDim),
+                        title: 'Checked stays checked',
+                        text: 'Once you hit a square it stays checked, even '
+                            'if your piece moves away later.',
+                      ),
+                      _InfoRow(
+                        icon: Icon(Icons.filter_1, size: 22, color: BingoTheme.textDim),
+                        title: 'One hit is enough',
+                        text: 'Each square only needs to be hit once.',
+                      ),
+                    ],
+                  ),
+                  const _SectionCard(
+                    icon: Icons.visibility,
+                    title: 'Example',
+                    children: [
+                      Text(
+                        'The middle row is complete: five checked squares in '
+                            'a line. That is a bingo! Columns and diagonals work '
+                            'too.',
+                      ),
+                      SizedBox(height: 12),
+                      _DemoBoard(),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Center(child: backButton),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
 // ---------------------------------------------------------------------------
 // Building blocks
 // ---------------------------------------------------------------------------
+
+/// Slab-serif page title with the same diamond rule as the lobby wordmark.
+class _HelpHeader extends StatelessWidget {
+  final String title;
+  const _HelpHeader(this.title);
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = Expanded(child: Container(height: 1, color: BingoTheme.border));
+    return Column(
+      children: [
+        Text(
+          title.toUpperCase(),
+          style: BingoTheme.slab(size: 28).copyWith(letterSpacing: 3.4),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            rule,
+            const SizedBox(width: 10),
+            Transform.rotate(
+              angle: 0.7854,
+              child: Container(width: 7, height: 7, color: BingoTheme.teal),
+            ),
+            const SizedBox(width: 10),
+            rule,
+          ],
+        ),
+      ],
+    );
+  }
+}
 
 class _SectionCard extends StatelessWidget {
   final IconData icon;
@@ -160,49 +199,56 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(title, style: theme.textTheme.titleLarge),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...children,
-          ],
-        ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: BingoTheme.surface,
+        border: Border.all(color: BingoTheme.border),
+        borderRadius: BorderRadius.circular(BingoTheme.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: BingoTheme.teal),
+              const SizedBox(width: 10),
+              Text(title.toUpperCase(),
+                  style: BingoTheme.slab(size: 15)
+                      .copyWith(letterSpacing: 1.8)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(height: 1, color: BingoTheme.border),
+          const SizedBox(height: 12),
+          ...children,
+        ],
       ),
     );
   }
 }
 
 class _Step extends StatelessWidget {
-  final int number;
   final String text;
-  const _Step(this.number, this.text);
+  const _Step(this.text);
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: scheme.primary,
-            child: Text(
-              '$number',
-              style: TextStyle(fontSize: 12, color: scheme.onPrimary),
+          SizedBox(
+            width: 24,
+            height: 20, // roughly one line of body text
+            child: Center(
+              child: Transform.rotate(
+                angle: 0.7854,
+                child: Container(
+                    width: 7, height: 7, color: BingoTheme.teal),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -213,19 +259,34 @@ class _Step extends StatelessWidget {
   }
 }
 
-class _WinRow extends StatelessWidget {
-  final IconData icon;
+class _InfoRow extends StatelessWidget {
+  final Widget icon;
   final String title;
   final String text;
-  const _WinRow({required this.icon, required this.title, required this.text});
+  const _InfoRow({required this.icon, required this.title, required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(text),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 22, height: 22, child: Center(child: icon)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(text, style: const TextStyle(color: BingoTheme.textDim)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -257,16 +318,16 @@ class _BingoCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = checked ? scheme.primaryContainer : scheme.surfaceContainerHighest;
-    final fg = checked ? scheme.onPrimaryContainer : scheme.onSurface;
     return Container(
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: bg,
+        color: checked
+            ? BingoTheme.teal.withValues(alpha: 0.15)
+            : BingoTheme.bg,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: checked ? scheme.primary : scheme.outlineVariant,
+          color: checked ? BingoTheme.teal : BingoTheme.border,
+          width: checked ? 1.5 : 1,
         ),
       ),
       child: Stack(
@@ -278,13 +339,15 @@ class _BingoCell extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (piece != null)
-                    Text(piece!, style: TextStyle(fontSize: 22, color: fg)),
+                    Text(piece!,
+                        style: const TextStyle(
+                            fontSize: 22, color: BingoTheme.text)),
                   Text(
                     coord,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: fg,
+                      color: checked ? BingoTheme.text : BingoTheme.textDim,
                     ),
                   ),
                 ],
@@ -292,10 +355,10 @@ class _BingoCell extends StatelessWidget {
             ),
           ),
           if (checked)
-            Positioned(
+            const Positioned(
               top: 2,
               right: 2,
-              child: Icon(Icons.check_circle, size: 14, color: scheme.primary),
+              child: Icon(Icons.check_circle, size: 14, color: BingoTheme.teal),
             ),
         ],
       ),
@@ -349,6 +412,31 @@ class _DemoBoard extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         children: _cells,
       ),
+    );
+  }
+}
+
+class _MiniBingoIcon extends StatelessWidget {
+  const _MiniBingoIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(bool on) => Container(
+      width: 5,
+      height: 5,
+      margin: const EdgeInsets.all(1),
+      decoration: BoxDecoration(
+        color: on ? BingoTheme.teal : BingoTheme.border,
+        borderRadius: BorderRadius.circular(1),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final r in [false, true, false])
+          Row(mainAxisSize: MainAxisSize.min,
+              children: [cell(r), cell(r), cell(r)]),
+      ],
     );
   }
 }
