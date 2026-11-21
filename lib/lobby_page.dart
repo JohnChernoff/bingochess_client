@@ -10,6 +10,13 @@ import 'main.dart';
 
 class BingoLobby extends StatefulWidget {
   final BingoModel model;
+  final diffMap = const [
+    ("Trivial", Colors.green, 1.0),
+    ("Easy", Colors.lightGreen, 2.5),
+    ("Complex", Colors.yellow, 3.3),
+    ("Hard", Colors.orange, 5.0),
+    ("Insane", Colors.red, 7.7),
+  ];
 
   const BingoLobby(this.model, {super.key});
 
@@ -22,6 +29,8 @@ class _BingoLobbyState extends State<BingoLobby> {
   int millis = 300;
   int inc = 2;
   int ante = 1;
+  double diff = 3.33;
+  bool oppTick = false;
 
   final Map<BingoStyle, String> descriptions = {
     BingoStyle.simple: 'Standard',
@@ -38,6 +47,8 @@ class _BingoLobbyState extends State<BingoLobby> {
     BingoFields.inc: inc,
     BingoFields.style: style.name,
     BingoFields.ante: ante,
+    BingoFields.diff: diff,
+    BingoFields.oppTick: oppTick
   };
 
   Widget styleSelector() {
@@ -73,8 +84,8 @@ class _BingoLobbyState extends State<BingoLobby> {
                 (v) => setState(() => millis = v)),
         _setting('Increment', inc, [0, 1, 2, 3, 5],
                 (v) => setState(() => inc = v)),
-        _setting('Ante', ante, [0, 1, 2, 5, 10],
-                (v) => setState(() => ante = v)),
+        _wheelSetting("Difficulty", diff, widget.diffMap,
+                (v) => setState(() => diff = v))
       ],
     );
   }
@@ -101,13 +112,53 @@ class _BingoLobbyState extends State<BingoLobby> {
     );
   }
 
+  Widget _wheelSetting(String label, double value, List<(String, MaterialColor, double)> valMap, ValueChanged<double> onChanged) {
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Container(
+              color: Colors.black,
+              height: 135,
+              width: 110,
+              child: ListWheelScrollView(
+                physics: const FixedExtentScrollPhysics(),
+                itemExtent: 45,
+                diameterRatio: 1.5,
+                useMagnifier: true,
+                magnification: 1.25,
+                overAndUnderCenterOpacity: 0.45,
+                onSelectedItemChanged: (item) {
+                  onChanged(valMap[item].$3);
+                },
+                children: valMap.map((entry) {
+                  return Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      entry.$1,
+                      style: TextStyle(
+                        color: entry.$2,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ))
+        ]
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-
           const Text('BINGO CARD STYLE',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),

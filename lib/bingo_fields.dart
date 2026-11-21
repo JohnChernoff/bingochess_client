@@ -49,5 +49,8 @@ class BingoFields {
       playingGame = "playingGame",
       confRematch = "confirmRematch",
       confDraw = "confirmDraw",
-      config = "config";
+      config = "config",
+      diff = "diff",
+      oppTick = "oppTick"
+  ;
 }
