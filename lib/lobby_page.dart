@@ -13,7 +13,7 @@ class BingoLobby extends StatefulWidget {
   final diffMap = const [
     ("Trivial", Colors.green, 1.0),
     ("Easy", Colors.lightGreen, 2.5),
-    ("Complex", Colors.yellow, 3.3),
+    ("Complex", Colors.yellow, 3.33),
     ("Hard", Colors.orange, 5.0),
     ("Insane", Colors.red, 7.7),
   ];
@@ -221,6 +221,12 @@ class _BingoLobbyState extends State<BingoLobby> {
           magnification: 1.1,
           children: [
             ElevatedButton(
+              onPressed: () => widget.model.send(
+                  GameMsg.demoStart, data: config),
+              child: ZugUtils.buttonImg(path: buttPath, 'demo'),
+            ),
+
+            ElevatedButton(
               onPressed: widget.model.seeking
                   ? () => widget.model.cancelSeek()
                   : () => widget.model.seekArea(data: {fieldData: config}),
@@ -234,12 +240,6 @@ class _BingoLobbyState extends State<BingoLobby> {
             ElevatedButton(
               onPressed: () => widget.model.newChallenge(data: config),
               child: ZugUtils.buttonImg(path: buttPath, 'challenge'),
-            ),
-
-            ElevatedButton(
-              onPressed: () => widget.model.send(
-                  GameMsg.demoStart, data: config),
-              child: ZugUtils.buttonImg(path: buttPath, 'demo'),
             ),
 
             ElevatedButton(
