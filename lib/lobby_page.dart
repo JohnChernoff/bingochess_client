@@ -1,8 +1,8 @@
 
 import 'package:bingochess_client/style_painter.dart';
 import 'package:flutter/material.dart';
-import 'package:zug_utils/zug_utils.dart';
 import 'package:zugclient/zug_fields.dart';
+import 'bingo_butt.dart';
 import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
@@ -32,15 +32,16 @@ class _BingoLobbyState extends State<BingoLobby> {
   double diff = 3.33;
   bool oppTick = false;
 
-  Map<String, dynamic> get config => {
-    BingoFields.dim: 5,
-    BingoFields.millis: millis,
-    BingoFields.inc: inc,
-    BingoFields.style: style.name,
-    BingoFields.ante: ante,
-    BingoFields.diff: diff,
-    BingoFields.oppTick: oppTick
-  };
+  Map<String, dynamic> get config =>
+      {
+        BingoFields.dim: 5,
+        BingoFields.millis: millis,
+        BingoFields.inc: inc,
+        BingoFields.style: style.name,
+        BingoFields.ante: ante,
+        BingoFields.diff: diff,
+        BingoFields.oppTick: oppTick
+      };
 
   Widget styleSelector() {
     const styles = [
@@ -86,17 +87,33 @@ class _BingoLobbyState extends State<BingoLobby> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-        DropdownButton<int>(
-          value: value,
-          items: values.map((v) => DropdownMenuItem(
-            value: v,
-            child: Text(label == 'Time'
-                ? '${v ~/ 60} min'
-                : '$v'),
-          )).toList(),
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
+        const SizedBox(height: 8),
+        Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: BingoTheme.surface,
+            border: Border.all(color: BingoTheme.border),
+            borderRadius: BorderRadius.circular(BingoTheme.radius),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int>(
+              value: value,
+              dropdownColor: BingoTheme.surface,
+              borderRadius: BorderRadius.circular(BingoTheme.radius),
+              iconEnabledColor: BingoTheme.textDim,
+              style: const TextStyle(color: BingoTheme.text, fontSize: 14),
+              items: values
+                  .map((v) => DropdownMenuItem(
+                value: v,
+                child: Text(label == 'Time' ? '${v ~/ 60} min' : '$v'),
+              ))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) onChanged(v);
+              },
+            ),
+          ),
         ),
       ],
     );
@@ -173,6 +190,11 @@ class _BingoLobbyState extends State<BingoLobby> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+
+          const SizedBox(height: 16),
+          const BingoWordmark(),
+          const SizedBox(height: 28),
+
           const Text('Bingo Card Style',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
@@ -205,55 +227,86 @@ class _BingoLobbyState extends State<BingoLobby> {
     );
   }
 
+  // Set true to use the scrolling wheel, false for conventional buttons.
+  static const bool useActionWheel = false;
+
+  double get actionButtHeight => useActionWheel ? 100 : 72;
+
   Widget actionButtList() {
-    return Column(children: [
-      const SizedBox(height: 20),
-      SizedBox(
-        height: 260,
-        width: 260,
-        child: ListWheelScrollView(
-          itemExtent: 100,
-          physics: const FixedExtentScrollPhysics(),
-          diameterRatio: 2.5,
-          perspective: 0.003,
-          squeeze: 1.0,
-          useMagnifier: true,
-          magnification: 1.1,
+    final m = widget.model;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.center,
           children: [
-            ElevatedButton(
-              onPressed: () => widget.model.send(
-                  GameMsg.demoStart, data: config),
-              child: ZugUtils.buttonImg(path: buttPath, 'demo'),
+            BingoButton(
+              m.seeking ? 'Seeking…' : 'Seek',
+              kind: BingoButtonKind.primary,
+              onTap: m.seeking
+                  ? () => m.cancelSeek()
+                  : () => m.seekArea(data: {fieldData: config}),
             ),
-
-            ElevatedButton(
-              onPressed: widget.model.seeking
-                  ? () => widget.model.cancelSeek()
-                  : () => widget.model.seekArea(data: {fieldData: config}),
-              child: ZugUtils.buttonImg(
-                path: buttPath,
-                widget.model.seeking ? 'seeking' : 'seek',
-                imgType: widget.model.seeking ? 'gif' : 'png',
-              ),
-            ),
-
-            ElevatedButton(
-              onPressed: () => widget.model.newChallenge(data: config),
-              child: ZugUtils.buttonImg(path: buttPath, 'challenge'),
-            ),
-
-            ElevatedButton(
-              onPressed: () => widget.model.gotoPage(BingoPage.generalOptions),
-              child: ZugUtils.buttonImg(path: buttPath, 'settings'),
-            ),
-
-            ElevatedButton(
-              onPressed: () => widget.model.gotoPage(BingoPage.help),
-              child: ZugUtils.buttonImg(path: buttPath, 'help'),
+            BingoButton(
+              'Challenge',
+              kind: BingoButtonKind.primary,
+              onTap: () => m.newChallenge(data: config),
             ),
           ],
         ),
-      ),
-    ]);
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.center,
+          children: [
+            BingoButton('Demo', width: 140, height: 44,
+                onTap: () => m.send(GameMsg.demoStart, data: config)),
+            BingoButton('Settings', width: 140, height: 44,
+                onTap: () => m.gotoPage(BingoPage.generalOptions)),
+            BingoButton('Help', width: 140, height: 44,
+                onTap: () => m.gotoPage(BingoPage.help)),
+          ],
+        ),
+      ],
+    );
   }
 }
+
+class BingoWordmark extends StatelessWidget {
+  final double size;
+  const BingoWordmark({super.key, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = Expanded(
+      child: Container(height: 1, color: BingoTheme.border),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('BINGO CHESS',
+            style: BingoTheme.slab(size: size).copyWith(letterSpacing: size * 0.12)),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: size * 7,
+          child: Row(
+            children: [
+              rule,
+              const SizedBox(width: 10),
+              Transform.rotate(
+                angle: 0.7854, // 45 degrees
+                child: Container(width: 7, height: 7, color: BingoTheme.teal),
+              ),
+              const SizedBox(width: 10),
+              rule,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
