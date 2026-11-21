@@ -25,6 +25,7 @@ class BingoLobby extends StatefulWidget {
 }
 
 class _BingoLobbyState extends State<BingoLobby> {
+  static const bool diffChipGlow = true;
   BingoStyle style = BingoStyle.rings;
   int millis = 300;
   int inc = 2;
@@ -137,6 +138,34 @@ class _BingoLobbyState extends State<BingoLobby> {
               Row(
                 children: widget.diffMap.map((entry) {
                   final selected = diff == entry.$3;
+                  final levelColor = entry.$2;
+
+                  final decoration = diffChipGlow
+                      ? BoxDecoration(
+                    color: selected
+                        ? levelColor.withValues(alpha: 0.2)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: selected ? levelColor : Colors.white24,
+                      width: selected ? 2 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  )
+                      : BoxDecoration(
+                    color: selected
+                        ? BingoTheme.teal.withValues(alpha: 0.12)
+                        : BingoTheme.surface,
+                    border: Border.all(
+                      color: selected ? BingoTheme.teal : BingoTheme.border,
+                      width: selected ? 1.5 : 1,
+                    ),
+                    borderRadius:
+                    BorderRadius.circular(BingoTheme.radius),
+                  );
+
+                  final labelColor = diffChipGlow || selected
+                      ? levelColor
+                      : levelColor.withValues(alpha: 0.7);
 
                   return Expanded(
                     child: Padding(
@@ -147,22 +176,15 @@ class _BingoLobbyState extends State<BingoLobby> {
                           duration: const Duration(milliseconds: 150),
                           padding: const EdgeInsets.symmetric(
                               vertical: 10, horizontal: 2),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? BingoTheme.teal.withValues(alpha: 0.12)
-                                : BingoTheme.surface,
-                            border: Border.all(
-                              color: selected ? BingoTheme.teal : BingoTheme.border,
-                              width: selected ? 1.5 : 1,
-                            ),
-                            borderRadius: BorderRadius.circular(BingoTheme.radius),
-                          ),
+                          decoration: decoration,
                           child: Center(
                             child: Text(
                               entry.$1,
                               style: TextStyle(
-                                color: selected ? entry.$2 : entry.$2.withValues(alpha: 0.7),
-                                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                                color: labelColor,
+                                fontWeight: selected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                                 fontSize: 11,
                               ),
                             ),
@@ -222,11 +244,6 @@ class _BingoLobbyState extends State<BingoLobby> {
       ),
     );
   }
-
-  // Set true to use the scrolling wheel, false for conventional buttons.
-  static const bool useActionWheel = false;
-
-  double get actionButtHeight => useActionWheel ? 100 : 72;
 
   Widget actionButtList() {
     final m = widget.model;
