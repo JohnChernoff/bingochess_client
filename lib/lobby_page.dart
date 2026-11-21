@@ -149,24 +149,20 @@ class _BingoLobbyState extends State<BingoLobby> {
                               vertical: 10, horizontal: 2),
                           decoration: BoxDecoration(
                             color: selected
-                                ? entry.$2.withValues(alpha: 0.2)
-                                : Colors.transparent,
+                                ? BingoTheme.teal.withValues(alpha: 0.12)
+                                : BingoTheme.surface,
                             border: Border.all(
-                              color: selected
-                                  ? entry.$2
-                                  : Colors.white24,
-                              width: selected ? 2 : 1,
+                              color: selected ? BingoTheme.teal : BingoTheme.border,
+                              width: selected ? 1.5 : 1,
                             ),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(BingoTheme.radius),
                           ),
                           child: Center(
                             child: Text(
                               entry.$1,
                               style: TextStyle(
-                                color: entry.$2,
-                                fontWeight: selected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
+                                color: selected ? entry.$2 : entry.$2.withValues(alpha: 0.7),
+                                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                                 fontSize: 11,
                               ),
                             ),
