@@ -1,17 +1,19 @@
+import 'package:bingochess_client/game_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
-import 'package:zug_utils/zug_utils.dart';
 import 'bingo_clock.dart';
 import 'bingo_fields.dart';
+import 'bingo_hints.dart';
 import 'bingo_model.dart';
 import 'chess_game.dart';
 
 class ChessBoardWidget extends StatefulWidget {
+  final HintType hintType;
   final double boardSize, infoHeight, borderWidth;
   final BingoModel model;
 
   const ChessBoardWidget(this.model, this.boardSize,
-      {super.key, this.infoHeight = 36, this.borderWidth = 0});   // 24 is tight for a clock
+      {super.key, this.infoHeight = 36, this.borderWidth = 0, this.hintType = HintType.noHints});   // 24 is tight for a clock
 
   @override
   State<StatefulWidget> createState() => _ChessBoardWidgetState();
@@ -19,40 +21,63 @@ class ChessBoardWidget extends StatefulWidget {
 
 class _ChessBoardWidgetState extends State<ChessBoardWidget> {
 
-    @override
-    Widget build(BuildContext context) {
-      final bingo = widget.model.currentGame;
-      ChessGame? game = bingo.chessGame;
-      if (game == null) return const Text("Ergh");
-      cb.PlayerColor bottomColor = game.getOrientation(widget.model.userName);
-      cb.PlayerColor topColor = bottomColor == cb.PlayerColor.white ? cb.PlayerColor.black : cb.PlayerColor.white;
+  final cb.ChessBoardController _blank = cb.ChessBoardController();   // empty board for hintsOnly
 
-      return Container(
-          decoration: BoxDecoration(
-            border: (widget.borderWidth > 0) ? Border.all(color: Colors.white,width: widget.borderWidth) : null,
-          ),
-          width:  widget.boardSize,
-          height:  widget.boardSize,
-          child: Center( child: Column(children: [
+  @override
+  void initState() {
+    super.initState();
+    _blank.loadFen('8/8/8/8/8/8/8/8 w - - 0 1');
+  }
+
+  @override
+  void dispose() {
+    _blank.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bingo = widget.model.currentGame;
+    ChessGame? game = bingo.chessGame;
+    if (game == null) return const Text("Ergh");
+    cb.PlayerColor bottomColor = game.getOrientation(widget.model.userName);
+    cb.PlayerColor topColor = bottomColor == cb.PlayerColor.white ? cb.PlayerColor.black : cb.PlayerColor.white;
+    final hints = (widget.hintType == HintType.noHints) ? const <String, SquareHint>{} : computeHints(bingo, widget.model.userName);
+    final boardPx = widget.boardSize - ((widget.infoHeight + widget.borderWidth) * 2);
+    final showPieces = widget.hintType != HintType.hintsOnly;
+    return Container(
+        decoration: BoxDecoration(
+          border: (widget.borderWidth > 0) ? Border.all(color: Colors.white, width: widget.borderWidth) : null,
+        ),
+        width: widget.boardSize,
+        height: widget.boardSize,
+        child: Stack(children: [
+          Center(child: Column(children: [
             PlayerClock(bingo, topColor, height: widget.infoHeight),
-            cb.ChessBoard(
-              controller:  game.controller,
-              boardOrientation: bottomColor,
-              size:  widget.boardSize - ((widget.infoHeight  +  widget.borderWidth) * 2),
-              boardColor: cb.BoardColor.darkBrown,
-              blackPieceColor: Colors.white,
-              onMove: (from,to,prom) { //print("FEN: ${bingo.fen}"); print(bingo.clockSide); print(game.getUserColor(widget.model.userName));
-                game.controller.undoMove();
-                //return;
-                widget.model.areaCmd(GameMsg.newMove,data: {BingoFields.move : "$from$to${prom ?? ''}"});
-              },
-              onSquareSelect: (sqr,selected) {
-                if (selected) { setState(() { widget.model.selectedSquare = sqr; }); }
-              },
-            ),
+            Stack(children: [
+              cb.ChessBoard(
+                controller: showPieces ? game.controller : _blank,
+                boardOrientation: bottomColor,
+                size: boardPx,
+                boardColor: cb.BoardColor.darkBrown,
+                blackPieceColor: Colors.white, //white outline
+                onMove: (from, to, prom) {
+                  game.controller.undoMove();
+                  widget.model.areaCmd(GameMsg.newMove, data: {BingoFields.move: "$from$to${prom ?? ''}"});
+                },
+                onSquareSelect: (sqr, selected) {
+                  if (selected) { setState(() { widget.model.selectedSquare = sqr; }); }
+                },
+              ),
+              if (hints.isNotEmpty)
+                Positioned.fill(
+                  child: IgnorePointer(child: CustomPaint(painter: HintPainter(hints, bottomColor))),
+                ),
+            ]),
             PlayerClock(bingo, bottomColor, height: widget.infoHeight),
-          ])));
-    }
+          ])),
+        ]));
+  }
 }
 
 class TextBox extends StatelessWidget {

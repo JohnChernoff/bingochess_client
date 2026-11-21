@@ -10,6 +10,8 @@ import 'bingo_model.dart';
 import 'game_page.dart';
 import 'lobby_page.dart';
 
+//TODO: challenges
+
 enum BingoPage { generalOptions,help }
 
 void main() {

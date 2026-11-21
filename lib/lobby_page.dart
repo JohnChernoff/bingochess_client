@@ -2,6 +2,7 @@
 import 'package:bingochess_client/style_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:zug_utils/zug_utils.dart';
+import 'package:zugclient/zug_fields.dart';
 import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
@@ -134,9 +135,20 @@ class _BingoLobbyState extends State<BingoLobby> {
 
           const SizedBox(height: 24),
 
+          if (widget.model.seeking)
+            ElevatedButton(
+              onPressed: () => widget.model.cancelSeek(),
+              child: const Text("Seeking..."),
+            )
+          else
+            ElevatedButton(
+              onPressed: () => widget.model.seekArea(data: {fieldData: config}),
+              child: ZugUtils.buttonImg(path: buttPath, 'seek'),
+            ),
+
           ElevatedButton(
-            onPressed: () => widget.model.seekArea(data: config),
-            child: ZugUtils.buttonImg(path: buttPath, 'seek'),
+            onPressed: () => widget.model.newChallenge(data: config),
+            child: ZugUtils.buttonImg(path: buttPath, 'challenge'),
           ),
 
           const SizedBox(height: 12),
