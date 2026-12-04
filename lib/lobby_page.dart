@@ -1,6 +1,7 @@
 
 import 'package:bingochess_client/style_painter.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zugclient/zug_fields.dart';
 import 'bingo_butt.dart';
 import 'bingo_fields.dart';
@@ -32,6 +33,11 @@ class _BingoLobbyState extends State<BingoLobby> {
   int ante = 1;
   double diff = 3.33;
   bool oppTick = false;
+  static final Uri _discordUrl = Uri.parse('https://discord.gg/pePjSnnsb');
+
+  Future<void> _openDiscord() async {
+    await launchUrl(_discordUrl, mode: LaunchMode.externalApplication);
+  }
 
   Map<String, dynamic> get config =>
       {
@@ -281,6 +287,8 @@ class _BingoLobbyState extends State<BingoLobby> {
                 onTap: () => m.gotoPage(BingoPage.generalOptions)),
             BingoButton('Help', width: 140, height: 44,
                 onTap: () => m.gotoPage(BingoPage.help)),
+            BingoButton('Discord', width: 140, height: 44,
+                onTap: _openDiscord),
           ],
         ),
       ],
