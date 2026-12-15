@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:bingochess_client/style_painter.dart';
 import 'package:flutter/material.dart';
@@ -26,10 +27,51 @@ class BingoLobby extends StatefulWidget {
 }
 
 class _BingoLobbyState extends State<BingoLobby> {
+  static const _prefsKey = "lobbyConfig";
+  static const _times = [180, 300, 600, 900];
+  static const _incs = [0, 1, 2, 3, 5];
+
   @override
   void initState() {
     super.initState();
-    widget.model.requestUserData();     // the login push may have arrived before we were listening
+    _loadConfig();
+  }
+
+  /// Changes a lobby setting and remembers it for next time.
+  void _update(VoidCallback change) {
+    setState(change);
+    _saveConfig();
+  }
+
+  void _saveConfig() {
+    widget.model.prefs?.setString(_prefsKey, jsonEncode({
+      'style': style.name,
+      'millis': millis,
+      'inc': inc,
+      'diff': diff,
+      'oppTick': oppTick,
+      'bonusPieces': bonusPieces,
+      'botBingo': botBingo,
+      'showOptions': showOptions,
+    }));
+  }
+
+  /// Restores the last settings; anything missing or no longer offered keeps its default.
+  void _loadConfig() {
+    final raw = widget.model.prefs?.getString(_prefsKey);
+    if (raw == null) return;
+    try {
+      final c = jsonDecode(raw) as Map<String, dynamic>;
+      style = BingoStyle.values.where((v) => v.name == c['style']).firstOrNull ?? style;
+      if (_times.contains(c['millis'])) millis = c['millis'] as int;
+      if (_incs.contains(c['inc'])) inc = c['inc'] as int;
+      final d = (c['diff'] as num?)?.toDouble();
+      if (d != null && widget.diffMap.any((e) => e.$3 == d)) diff = d;
+      if (c['oppTick'] is bool) oppTick = c['oppTick'] as bool;
+      if (c['bonusPieces'] is bool) bonusPieces = c['bonusPieces'] as bool;
+      if (c['botBingo'] is bool) botBingo = c['botBingo'] as bool;
+      if (c['showOptions'] is bool) showOptions = c['showOptions'] as bool;
+    } catch (_) {}                        // a corrupt entry just means defaults
   }
 
   Widget userSummary() {
@@ -46,13 +88,14 @@ class _BingoLobbyState extends State<BingoLobby> {
   }
 
   static const bool diffChipGlow = true;
-  BingoStyle style = BingoStyle.rings;
+  BingoStyle style = BingoStyle.simple;
   int millis = 300;
   int inc = 2;
-  double diff = 3.33;
+  double diff = 1.0;               // Trivial
   bool oppTick = false;
   bool bonusPieces = true; // on: a bingo earns a bonus piece and a new card; off: first bingo wins (server's bingMate)
-  bool botBingo = false;   // off: vs a bot, its card is hidden and it can't score bingos
+  bool botBingo = false;
+  bool showOptions = false;  // the Game options panel starts folded for new players   // off: vs a bot, its card is hidden and it can't score bingos
   static final Uri _discordUrl = Uri.parse('https://discord.gg/pePjSnnsb');
 
   Future<void> _openDiscord() async {
@@ -88,7 +131,7 @@ class _BingoLobbyState extends State<BingoLobby> {
         return BingoStyleTile(
           style: s,
           selected: style == s,
-          onTap: () => setState(() => style = s),
+          onTap: () => _update(() => style = s),
         );
       }).toList(),
     );
@@ -100,10 +143,10 @@ class _BingoLobbyState extends State<BingoLobby> {
       runSpacing: 12,
       alignment: WrapAlignment.center,
       children: [
-        _setting('Time', millis, [180, 300, 600, 900],
-                (v) => setState(() => millis = v)),
-        _setting('Increment', inc, [0, 1, 2, 3, 5],
-                (v) => setState(() => inc = v)),
+        _setting('Time', millis, _times,
+                (v) => _update(() => millis = v)),
+        _setting('Increment', inc, _incs,
+                (v) => _update(() => inc = v)),
         _difficultySetting(),
       ],
     );
@@ -117,10 +160,10 @@ class _BingoLobbyState extends State<BingoLobby> {
       children: [
         _toggle('Bonus pieces',
             bonusPieces ? 'Bingo earns a piece and a new card' : 'First bingo wins',
-            bonusPieces, (v) => setState(() => bonusPieces = v)),
+            bonusPieces, (v) => _update(() => bonusPieces = v)),
         _toggle('Bot plays bingo',
             botBingo ? 'The bot has a card too' : 'The bot just plays chess',
-            botBingo, (v) => setState(() => botBingo = v)),
+            botBingo, (v) => _update(() => botBingo = v)),
       ],
     );
   }
@@ -253,7 +296,7 @@ class _BingoLobbyState extends State<BingoLobby> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: GestureDetector(
-                        onTap: () => setState(() => diff = entry.$3),
+                        onTap: () => _update(() => diff = entry.$3),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           padding: const EdgeInsets.symmetric(
@@ -295,39 +338,103 @@ class _BingoLobbyState extends State<BingoLobby> {
           const BingoWordmark(),
           const SizedBox(height: 10),
           userSummary(),
-          const SizedBox(height: 28),
-
-          const Text('Bingo Card Style',
-              style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              legendItem(BingoStylePainter.requiredColor, 'Piece required'),
-              const SizedBox(width: 16),
-              legendItem(BingoStylePainter.king, 'King'),
-              const SizedBox(width: 16),
-              legendItem(BingoStylePainter.empty, 'Any piece'),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          styleSelector(),
-
           const SizedBox(height: 24),
 
-          //const Text('GAME SETTINGS', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          settingsSelector(),
-
-          const SizedBox(height: 16),
-          toggleSelector(),
+          optionsPanel(),
 
           const SizedBox(height: 24),
 
           actionButtList()
         ],
+      ),
+    );
+  }
+
+  static String _styleLabel(BingoStyle s) => switch (s) {
+    BingoStyle.freeEdge => 'Free edge',
+    _ => s.name[0].toUpperCase() + s.name.substring(1),
+  };
+
+  /// One line describing the current settings, shown while the panel is folded.
+  String _optionsSummary() {
+    final diffName = widget.diffMap.where((e) => e.$3 == diff).map((e) => e.$1).firstOrNull ?? '';
+    return [
+      _styleLabel(style),
+      diffName,
+      '${millis ~/ 60}+$inc',
+      bonusPieces ? 'Bonus pieces' : 'First bingo wins',
+    ].where((x) => x.isNotEmpty).join('  ·  ');
+  }
+
+  /// Card style, clock, difficulty and rule toggles, folded behind a single header line.
+  Widget optionsPanel() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 680),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: BingoTheme.surface,
+          border: Border.all(color: BingoTheme.border),
+          borderRadius: BorderRadius.circular(BingoTheme.radius),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(BingoTheme.radius),
+            onTap: () => _update(() => showOptions = !showOptions),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(children: [
+                const Icon(Icons.tune, size: 18, color: BingoTheme.textDim),
+                const SizedBox(width: 10),
+                const Text('Game options', style: TextStyle(fontWeight: FontWeight.bold, color: BingoTheme.text)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: showOptions ? 0 : 1,
+                    child: Text(_optionsSummary(), overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: BingoTheme.textDim, fontSize: 13)),
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: showOptions ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(Icons.expand_more, color: BingoTheme.textDim),
+                ),
+              ]),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: !showOptions
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Text('Bingo Card Style', style: TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          legendItem(BingoStylePainter.requiredColor, 'Piece required'),
+                          const SizedBox(width: 16),
+                          legendItem(BingoStylePainter.king, 'King'),
+                          const SizedBox(width: 16),
+                          legendItem(BingoStylePainter.empty, 'Any piece'),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      styleSelector(),
+                      const SizedBox(height: 28),
+                      settingsSelector(),
+                      const SizedBox(height: 20),
+                      toggleSelector(),
+                    ]),
+                  ),
+          ),
+        ]),
       ),
     );
   }

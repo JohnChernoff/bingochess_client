@@ -111,6 +111,14 @@ class BingoModel extends ZugModel {
 
   void requestUserData() => send(GameMsg.userData);
 
+  @override
+  Future<bool> loggedIn(MsgData data) async {
+    me = null;                         // a different account may have just logged in
+    final ok = await super.loggedIn(data);
+    requestUserData();                 // the server also pushes this at login; asking covers any ordering
+    return ok;
+  }
+
   void handleUserData(data) {
     me = BingoUser.fromData(data);
     notifyListeners();
