@@ -76,8 +76,13 @@ class _PlayerClockState extends State<PlayerClock> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              p.user.uName.name,
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: p.user.uName.name),
+                if (p.user.ratingLabel.isNotEmpty)
+                  TextSpan(text: '  ${p.user.ratingLabel}',
+                      style: TextStyle(fontWeight: FontWeight.normal, fontSize: h * 0.36)),
+              ]),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: fg, fontSize: h * 0.42, fontWeight: FontWeight.w600),
             ),

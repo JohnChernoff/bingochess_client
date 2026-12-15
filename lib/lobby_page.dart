@@ -26,6 +26,25 @@ class BingoLobby extends StatefulWidget {
 }
 
 class _BingoLobbyState extends State<BingoLobby> {
+  @override
+  void initState() {
+    super.initState();
+    widget.model.requestUserData();     // the login push may have arrived before we were listening
+  }
+
+  Widget userSummary() {
+    final me = widget.model.me;
+    if (me == null) return const SizedBox(height: 20);
+    final parts = [
+      me.uName.name,
+      if (me.ratingLabel.isNotEmpty) 'Rating ${me.ratingLabel}',
+      '${me.games} games',
+      if (me.bingos > 0) '★ ${me.bingos}',
+    ];
+    return Text(parts.join('  ·  '),
+        style: const TextStyle(color: BingoTheme.textDim, fontSize: 14, letterSpacing: 0.5));
+  }
+
   static const bool diffChipGlow = true;
   BingoStyle style = BingoStyle.rings;
   int millis = 300;
@@ -274,6 +293,8 @@ class _BingoLobbyState extends State<BingoLobby> {
 
           const SizedBox(height: 16),
           const BingoWordmark(),
+          const SizedBox(height: 10),
+          userSummary(),
           const SizedBox(height: 28),
 
           const Text('Bingo Card Style',

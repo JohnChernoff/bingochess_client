@@ -33,6 +33,7 @@ class BingoModel extends ZugModel {
   bool archiveLoading = false, archiveDone = false;
   bool _archiveAppend = false;
   BingoReplay? replay;               // the game open in the replay viewer
+  BingoUser? me;                     // this user's stats and rating, pushed by the server (userData)
 
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
@@ -46,6 +47,7 @@ class BingoModel extends ZugModel {
       GameMsg.errNotTurn : handleErrTurn,
       GameMsg.reward : handleReward,
       GameMsg.myGames : handleMyGames,
+      GameMsg.userData : handleUserData,
       GameMsg.getGame : handleGetGame,
     });
     checkRedirect("lichess.org");
@@ -105,6 +107,13 @@ class BingoModel extends ZugModel {
       addAreaMsg("BINGO! $pName gains a bonus ${data[BingoFields.reward]} on ${data[BingoFields.square]}", currentArea.id);
       playAudio(coolClip, clip: true, pauseCurrentTrack: false);
     }
+  }
+
+  void requestUserData() => send(GameMsg.userData);
+
+  void handleUserData(data) {
+    me = BingoUser.fromData(data);
+    notifyListeners();
   }
 
   /// Opens the My Games page and (re)loads the first page of the archive.

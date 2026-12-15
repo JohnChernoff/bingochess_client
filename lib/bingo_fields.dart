@@ -18,6 +18,7 @@ enum GameMsg {
   reward,
   myGames,
   getGame,
+  userData,
 }
 
 class BingoFields {
@@ -59,6 +60,8 @@ class BingoFields {
       pgn = "pgn",
       limit = "limit",
       offset = "offset",
+      rating = "rating",
+      provisional = "provisional",
       reward = "reward"
   ;
 }

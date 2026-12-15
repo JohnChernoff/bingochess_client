@@ -65,7 +65,12 @@ enum GamePhase{pregame,running,finished,unknown}
 
 class BingoUser extends ZugUser {
   int bingos, games;
-  BingoUser(super.uName, super.loggedIn, this.bingos, this.games);
+  int? rating;                   // null for guests and bots
+  bool provisional;
+  BingoUser(super.uName, super.loggedIn, this.bingos, this.games, {this.rating, this.provisional = false});
+
+  /// "1612", "1500?" while provisional, or "" if unrated.
+  String get ratingLabel => rating == null ? "" : "$rating${provisional ? '?' : ''}";
   factory BingoUser.fromData(MsgData data) {
     final (uName,loggedIn) = ZugUser.parseUserData(data);
     return BingoUser(
@@ -73,6 +78,8 @@ class BingoUser extends ZugUser {
       loggedIn,
       (data['bingos'] ?? 0) as int,
       (data['games'] ?? 0) as int,
+      rating: (data[BingoFields.rating] as num?)?.toInt(),
+      provisional: (data[BingoFields.provisional] ?? false) as bool,
     );
   }
 
