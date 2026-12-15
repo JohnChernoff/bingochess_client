@@ -8,7 +8,9 @@ import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart';
+import 'bingo_pgn.dart';
 import 'dialogs.dart';
+import 'main.dart';
 
 class BingoModel extends ZugModel {
 
@@ -26,6 +28,12 @@ class BingoModel extends ZugModel {
   AssetSource doinkClip = AssetSource("audio/clips/doink.mp3");
   AssetSource moveClip = AssetSource("audio/clips/move.mp3");
 
+  static const int archivePageSize = 20;
+  List<MsgData> archive = [];        // the user's saved games, newest first (no PGN text)
+  bool archiveLoading = false, archiveDone = false;
+  bool _archiveAppend = false;
+  BingoReplay? replay;               // the game open in the replay viewer
+
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
     addFunctions({
@@ -37,6 +45,8 @@ class BingoModel extends ZugModel {
       GameMsg.newMove : handleNewMove,
       GameMsg.errNotTurn : handleErrTurn,
       GameMsg.reward : handleReward,
+      GameMsg.myGames : handleMyGames,
+      GameMsg.getGame : handleGetGame,
     });
     checkRedirect("lichess.org");
   }
@@ -95,6 +105,40 @@ class BingoModel extends ZugModel {
       addAreaMsg("BINGO! $pName gains a bonus ${data[BingoFields.reward]} on ${data[BingoFields.square]}", currentArea.id);
       playAudio(coolClip, clip: true, pauseCurrentTrack: false);
     }
+  }
+
+  /// Opens the My Games page and (re)loads the first page of the archive.
+  void openArchive() {
+    requestArchive();
+    gotoPage(BingoPage.games);
+  }
+
+  void requestArchive({bool more = false}) {
+    if (archiveLoading) return;
+    archiveLoading = true;
+    _archiveAppend = more;
+    send(GameMsg.myGames, data: {
+      BingoFields.limit: archivePageSize,
+      BingoFields.offset: more ? archive.length : 0,
+    });
+    notifyListeners();
+  }
+
+  void handleMyGames(data) {
+    final list = [for (final g in (data[BingoFields.games] as List<dynamic>? ?? const [])) g as MsgData];
+    archive = _archiveAppend ? [...archive, ...list] : list;
+    archiveDone = list.length < archivePageSize;
+    archiveLoading = false;
+    notifyListeners();
+  }
+
+  void openGame(int id) => send(GameMsg.getGame, data: {BingoFields.id: id});
+
+  void handleGetGame(data) {
+    final pgn = data[BingoFields.pgn] as String?;
+    if (pgn == null) return;
+    replay = BingoReplay.parse(pgn);
+    gotoPage(BingoPage.replay);
   }
 
   void handleErrTurn(data) {

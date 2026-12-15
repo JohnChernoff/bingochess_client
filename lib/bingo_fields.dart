@@ -16,6 +16,8 @@ enum GameMsg {
   resign,
   draw,
   reward,
+  myGames,
+  getGame,
 }
 
 class BingoFields {
@@ -54,6 +56,9 @@ class BingoFields {
       botBingo = "botBingo",
       bonus = "bonus",
       moves = "moves",
+      pgn = "pgn",
+      limit = "limit",
+      offset = "offset",
       reward = "reward"
   ;
 }

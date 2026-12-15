@@ -346,6 +346,8 @@ class _BingoLobbyState extends State<BingoLobby> {
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: [
+            BingoButton('My Games', width: 140, height: 44,
+                onTap: () => m.openArchive()),
             BingoButton('Settings', width: 140, height: 44,
                 onTap: () => m.gotoPage(BingoPage.generalOptions)),
             BingoButton('Help', width: 140, height: 44,

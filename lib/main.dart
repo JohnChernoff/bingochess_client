@@ -8,11 +8,13 @@ import 'package:zugclient/zug_app.dart';
 import 'package:zugclient/zug_model.dart';
 import 'bingo_model.dart';
 import 'game_page.dart';
+import 'games_page.dart';
+import 'replay_page.dart';
 import 'lobby_page.dart';
 
 //TODO: challenges
 
-enum BingoPage { generalOptions,help }
+enum BingoPage { generalOptions,help,games,replay }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +54,8 @@ class GameApp extends ZugApp {
       ZugPage(const Icon(Icons.settings),
             (model) => OptionsPage(model, fromPage: PageType.lobby, scope: OptionScope.general),type: BingoPage.generalOptions));
     pages.add(ZugPage(const Icon(Icons.help), (model) => HelpPage(model),type: BingoPage.help));
+    pages.add(ZugPage(const Icon(Icons.history), (model) => GamesPage(model as BingoModel),type: BingoPage.games));
+    pages.add(ZugPage(const Icon(Icons.replay), (model) => ReplayPage(model as BingoModel),type: BingoPage.replay));
     return pages;
   }
 

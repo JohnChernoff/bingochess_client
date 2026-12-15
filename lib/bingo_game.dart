@@ -11,9 +11,10 @@ import 'chess_game.dart';
 
 class BingoCard {
   final int dim;
-  final UniqueName playerName;
+  final UniqueName? playerName;  // null for replayed cards, which carry a title instead
+  final String? title;
   final List<BingoSquare> squares;
-  BingoCard(this.playerName,this.squares,this.dim);
+  BingoCard(this.playerName,this.squares,this.dim,{this.title});
 
   Iterable<BingoSquare> getChecked() {
     return squares.where((sqr) => sqr.checked > 0);
@@ -201,11 +202,11 @@ class BingoGame extends Area {
   }
 
   List<BingoCard> getBoardsByUser(UniqueName? name) {
-    return cards.where((board) => board.playerName.eq(name)).toList();
+    return cards.where((board) => board.playerName?.eq(name) ?? false).toList();
   }
 
   List<BingoCard> getOtherBoards(UniqueName? name) {
-    return cards.where((board) => !board.playerName.eq(name)).toList();
+    return cards.where((board) => !(board.playerName?.eq(name) ?? false)).toList();
   }
 
   BingoPlayer? getPlayerByName(UniqueName name) => players.where((p) => p.user.uName == name).firstOrNull;

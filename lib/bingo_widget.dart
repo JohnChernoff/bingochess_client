@@ -72,7 +72,7 @@ class BingoBoardWidget extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            card.playerName.name,
+            card.title ?? card.playerName?.name ?? '?',
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
                 color: BingoTheme.text,
