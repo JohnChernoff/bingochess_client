@@ -34,17 +34,20 @@ class BingoSquare {
   final String pieceType;
   final String chessSqr;
   final String label;
+  final String? reward;          // piece letter earned by completing a line through this square (reward mode)
 
-  BingoSquare(this.chessSqr, this.pieceType, this.checked)
-      : label = switch (pieceType) {
+  static String glyph(String piece) => switch (piece) {
     "P" => "I",
     "N" => "K",
     "B" => "J",
     "R" => "L",
     "Q" => "M",
     "K" => "N",
-    String() => pieceType,
-  } + chessSqr.toLowerCase();
+    String() => piece,
+  };
+
+  BingoSquare(this.chessSqr, this.pieceType, this.checked, {this.reward})
+      : label = glyph(pieceType) + chessSqr.toLowerCase();
 
   bool get isChecked => checked > 0;
 }
@@ -52,14 +55,13 @@ class BingoSquare {
 enum GamePhase{pregame,running,finished,unknown}
 
 class BingoUser extends ZugUser {
-  int gold, bingos, games;
-  BingoUser(super.uName, super.loggedIn, this.gold, this.bingos, this.games);
+  int bingos, games;
+  BingoUser(super.uName, super.loggedIn, this.bingos, this.games);
   factory BingoUser.fromData(MsgData data) {
     final (uName,loggedIn) = ZugUser.parseUserData(data);
     return BingoUser(
       uName,
       loggedIn,
-      (data['gold'] ?? 0) as int,
       (data['bingos'] ?? 0) as int,
       (data['games'] ?? 0) as int,
     );
@@ -67,15 +69,16 @@ class BingoUser extends ZugUser {
 
   @override
   String toString() {
-    return "${super.toString()}, gold: $gold, bingos: $bingos, games: $games";
+    return "${super.toString()}, bingos: $bingos, games: $games";
   }
 }
 
 class BingoPlayer extends Occupant<BingoUser> {
   PlayerColor? side;
   int time;
+  int bingos;                    // lines scored this game
   bool winner;
-  BingoPlayer(super.user,super.away,super.banned,super.creator,String? sideStr,this.time,this.winner)
+  BingoPlayer(super.user,super.away,super.banned,super.creator,String? sideStr,this.time,this.bingos,this.winner)
       : side = ZugUtils.enumFromString(PlayerColor.values,sideStr?.toLowerCase());
 
   factory BingoPlayer.fromData(MsgData data) {
@@ -83,7 +86,8 @@ class BingoPlayer extends Occupant<BingoUser> {
     return BingoPlayer(BingoUser.fromData(data[fieldUser]),
         away, banned, creator,
         (data[BingoFields.side]) as String?,
-        (((data[BingoFields.millis] ?? 0) as double)).toInt(),
+        ((data[BingoFields.millis] ?? 0) as num).toInt(),    // int on the Dart VM (desktop), double on web
+        ((data[BingoFields.bingos] ?? 0) as num).toInt(),
         (data[BingoFields.winner] ?? false) as bool
     );
   }
@@ -99,7 +103,7 @@ class BingoGame extends Area {
   @override
   GamePhase phase = GamePhase.pregame;
   String? fen;
-  int? ante,pot;
+  bool bingMate = false;         // true = classic (first bingo wins); false = bingos earn bonus pieces
   int? seconds,incr;
   List<BingoCard> cards = [];
   bool playing = false;
@@ -152,12 +156,9 @@ class BingoGame extends Area {
     final playingData = data[BingoFields.playingGame];
     if (playingData is bool) playing = playingData;
 
-    final potData = data[BingoFields.pot];
-    if (potData is int) pot = potData;
-
     final gameConfigs = data[BingoFields.config];
     if (gameConfigs is MsgData) {
-      ante = gameConfigs[BingoFields.ante] as int;
+      bingMate = (gameConfigs[BingoFields.bingMate] ?? false) as bool;
       seconds = gameConfigs[BingoFields.millis] as int;
       incr = gameConfigs[BingoFields.inc] as int;
     }
@@ -173,6 +174,7 @@ class BingoGame extends Area {
             square[BingoFields.square] == "NONE" ? "?" : square[BingoFields.square],
             square[BingoFields.pieceType] == "NONE" ? "" : square[BingoFields.pieceType],
             square[BingoFields.checked],
+            reward: square[BingoFields.reward] as String?,
           ));
         }
         cards.add(BingoCard(UniqueName.fromData(cardData[fieldUniqueName]), sqrList,gameConfigs[BingoFields.boardSize] as int));

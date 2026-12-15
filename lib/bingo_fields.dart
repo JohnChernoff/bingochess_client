@@ -14,7 +14,8 @@ enum GameMsg {
   errNotTurn,
   updateChessGame,
   resign,
-  draw
+  draw,
+  reward,
 }
 
 class BingoFields {
@@ -25,12 +26,9 @@ class BingoFields {
       checked = "checked",
       pieceType = "pieceType",
       boardSize = "dim",
-      ante = "ante",
-      pot = "pot",
       fen = "fen",
       san = "san",
       pan = "pan",
-      gold = "gold",
       bingos = "bingos",
       games = "games",
       winner = "winner",
@@ -51,6 +49,9 @@ class BingoFields {
       confDraw = "confirmDraw",
       config = "config",
       diff = "diff",
-      oppTick = "oppTick"
+      oppTick = "oppTick",
+      bingMate = "bingMate",
+      botBingo = "botBingo",
+      reward = "reward"
   ;
 }

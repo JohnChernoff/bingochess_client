@@ -30,6 +30,7 @@ class _GamePageState extends State<GamePage> {
     final UniqueName? me = widget.model.userName;
     final myCard = game.getBoardsByUser(me).firstOrNull;
     final otherCards = game.getOtherBoards(me);
+    int? scoredBy(BingoCard c) => game.bingMate ? null : game.playerNamed(c.playerName)?.bingos;
 
     final board = SizedBox(
       width: 500,
@@ -37,23 +38,23 @@ class _GamePageState extends State<GamePage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
-          ChessBoardWidget(widget.model, 500, hintType: mode, hintSide: hintSide),
+          ChessBoardWidget(widget.model, 500, hintType: mode, hintSide: otherCards.isEmpty ? HintSide.mine : hintSide),
           const SizedBox(height: 8),
           BingoButton('Resign', width: 120, height: 40, onTap: () => widget.model.areaCmd(GameMsg.resign)),
           const SizedBox(height: 8),
           HintModeSelector(value: mode, onChanged: (m) => setState(() => mode = m)),
           const SizedBox(height: 8),
-          if (mode != HintType.noHints) HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),        ],
+          if (mode != HintType.noHints && otherCards.isNotEmpty) HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),        ],
       ),
     );
 
     final cards = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (myCard != null) BingoBoardWidget(myCard, size: 360),
+        if (myCard != null) BingoBoardWidget(myCard, size: 360, scored: scoredBy(myCard)),
         for (final other in otherCards) ...[
           const SizedBox(height: 16),
-          BingoBoardWidget(other, size: 240, compact: true),
+          BingoBoardWidget(other, size: 240, compact: true, scored: scoredBy(other)),
         ],
       ],
     );

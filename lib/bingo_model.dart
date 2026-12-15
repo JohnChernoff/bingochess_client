@@ -36,6 +36,7 @@ class BingoModel extends ZugModel {
       GameMsg.defeat : handleDefeat,
       GameMsg.newMove : handleNewMove,
       GameMsg.errNotTurn : handleErrTurn,
+      GameMsg.reward : handleReward,
     });
     checkRedirect("lichess.org");
   }
@@ -85,6 +86,14 @@ class BingoModel extends ZugModel {
   void handleDefeat(data) {
     if (currentArea == getOrCreateArea(data)) {
       playAudio(defeatClip,clip: true,pauseCurrentTrack: false);
+    }
+  }
+
+  void handleReward(data) {
+    if (currentArea == getOrCreateArea(data)) {
+      final pName = UniqueName.fromData(data[fieldOccupant]);
+      addAreaMsg("BINGO! $pName gains a bonus ${data[BingoFields.reward]} on ${data[BingoFields.square]}", currentArea.id);
+      playAudio(coolClip, clip: true, pauseCurrentTrack: false);
     }
   }
 

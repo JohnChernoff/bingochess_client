@@ -30,9 +30,10 @@ class _BingoLobbyState extends State<BingoLobby> {
   BingoStyle style = BingoStyle.rings;
   int millis = 300;
   int inc = 2;
-  int ante = 1;
   double diff = 3.33;
   bool oppTick = false;
+  bool bonusPieces = true; // on: a bingo earns a bonus piece and a new card; off: first bingo wins (server's bingMate)
+  bool botBingo = false;   // off: vs a bot, its card is hidden and it can't score bingos
   static final Uri _discordUrl = Uri.parse('https://discord.gg/pePjSnnsb');
 
   Future<void> _openDiscord() async {
@@ -45,9 +46,10 @@ class _BingoLobbyState extends State<BingoLobby> {
         BingoFields.millis: millis,
         BingoFields.inc: inc,
         BingoFields.style: style.name,
-        BingoFields.ante: ante,
         BingoFields.diff: diff,
-        BingoFields.oppTick: oppTick
+        BingoFields.oppTick: oppTick,
+        BingoFields.bingMate: !bonusPieces,
+        BingoFields.botBingo: botBingo,
       };
 
   Widget styleSelector() {
@@ -85,6 +87,61 @@ class _BingoLobbyState extends State<BingoLobby> {
                 (v) => setState(() => inc = v)),
         _difficultySetting(),
       ],
+    );
+  }
+
+  Widget toggleSelector() {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
+      children: [
+        _toggle('Bonus pieces',
+            bonusPieces ? 'Bingo earns a piece and a new card' : 'First bingo wins',
+            bonusPieces, (v) => setState(() => bonusPieces = v)),
+        _toggle('Bot plays bingo',
+            botBingo ? 'The bot has a card too' : 'The bot just plays chess',
+            botBingo, (v) => setState(() => botBingo = v)),
+      ],
+    );
+  }
+
+  Widget _toggle(String label, String detail, bool value, ValueChanged<bool> onChanged) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(BingoTheme.radius),
+      onTap: () => onChanged(!value),
+      child: Container(
+        width: 260,
+        padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+        decoration: BoxDecoration(
+          color: BingoTheme.surface,
+          border: Border.all(color: value ? BingoTheme.teal.withValues(alpha: 0.6) : BingoTheme.border),
+          borderRadius: BorderRadius.circular(BingoTheme.radius),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: const TextStyle(fontWeight: FontWeight.bold, color: BingoTheme.text)),
+                  const SizedBox(height: 2),
+                  Text(detail, style: const TextStyle(fontSize: 12, color: BingoTheme.textDim)),
+                ],
+              ),
+            ),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: BingoTheme.teal,
+              activeTrackColor: BingoTheme.teal.withValues(alpha: 0.3),
+              inactiveThumbColor: BingoTheme.textDim,
+              inactiveTrackColor: BingoTheme.surfaceHover,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -243,6 +300,9 @@ class _BingoLobbyState extends State<BingoLobby> {
           const SizedBox(height: 8),
           settingsSelector(),
 
+          const SizedBox(height: 16),
+          toggleSelector(),
+
           const SizedBox(height: 24),
 
           actionButtList()
@@ -273,6 +333,11 @@ class _BingoLobbyState extends State<BingoLobby> {
               kind: BingoButtonKind.primary,
               onTap: () => m.newChallenge(data: config),
             ),
+            BingoButton(
+              'Play Bot',                                   // placeholder name
+              kind: BingoButtonKind.primary,
+              onTap: () => m.send(GameMsg.demoStart, data: config),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -281,8 +346,6 @@ class _BingoLobbyState extends State<BingoLobby> {
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: [
-            BingoButton('Demo', width: 140, height: 44,
-                onTap: () => m.send(GameMsg.demoStart, data: config)),
             BingoButton('Settings', width: 140, height: 44,
                 onTap: () => m.gotoPage(BingoPage.generalOptions)),
             BingoButton('Help', width: 140, height: 44,

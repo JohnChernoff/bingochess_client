@@ -14,11 +14,11 @@ class TopDialog {
         builder: (BuildContext context) {
           return SimpleDialog(children: [DataTable(columns: const [
             DataColumn(label: Text("Name")),
-            DataColumn(label: Text("Gold")),
+            DataColumn(label: Text("Bingos")),
           ], rows: List.generate(data.length, (index) =>
               DataRow(cells: [
                 DataCell(getCell(data[index]?["playerName"] ?? "?",Colors.white,Colors.black)),
-                DataCell(getCell(data[index]?["gold"]?.toString() ?? "?",Colors.white,Colors.black)),
+                DataCell(getCell(data[index]?["bingos"]?.toString() ?? "?",Colors.white,Colors.black)),
               ])),
           )]);
         });

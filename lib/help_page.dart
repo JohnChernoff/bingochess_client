@@ -77,17 +77,20 @@ class HelpPage extends StatelessWidget {
                               '(with the right piece, if one is shown), that '
                               'square is checked.'),
                       _Step('Keep playing and check off more squares.'),
+                      _InfoRow(
+                        icon: _MiniBingoIcon(),
+                        title: 'Bingo = bonus piece',
+                        text: 'Check five squares in a line (across, down, or '
+                            'diagonally) and you win the piece shown in the corner '
+                            'of the square that finished it. It appears on the '
+                            'square your piece just left, and you get a fresh card.',
+                      ),
                     ],
                   ),
                   const _SectionCard(
                     icon: Icons.emoji_events,
                     title: 'How to win',
                     children: [
-                      _InfoRow(
-                        icon: _MiniBingoIcon(),
-                        title: 'Bingo',
-                        text: 'Check five squares in a line: across, down, or diagonally.',
-                      ),
                       _InfoRow(
                         icon: Text('♚',
                             style: TextStyle(fontSize: 22, height: 1, color: BingoTheme.textDim)),

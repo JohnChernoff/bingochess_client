@@ -21,9 +21,10 @@ class BingoBoardWidget extends StatelessWidget {
   final double size;
   final bool showHeader;
   final bool compact;
+  final int? scored;             // bingos scored this game (reward mode); null hides the chip
 
   const BingoBoardWidget(this.card,
-      {super.key, this.size = 360, this.showHeader = true, this.compact = false});
+      {super.key, this.size = 360, this.showHeader = true, this.compact = false, this.scored});
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +80,10 @@ class BingoBoardWidget extends StatelessWidget {
                 fontWeight: FontWeight.w600),
           ),
         ),
+        if (scored != null && scored! > 0) ...[
+          _chip("★ $scored", BingoTheme.gold, const Color(0xFF1F1A0B)),
+          const SizedBox(width: 6),
+        ],
         _chip("$checked/${card.squares.length}", BingoTheme.border, BingoTheme.textDim),
         if (bingos > 0) ...[
           const SizedBox(width: 6),
@@ -146,6 +151,19 @@ class _BingoCell extends StatelessWidget {
                 top: 2,
                 right: 2,
                 child: Icon(Icons.check_circle, size: w * 0.22, color: BingoTheme.teal),
+              ),
+            if (!checked && square.reward != null)          // what completing a line through here earns
+              Positioned(
+                bottom: w * 0.03,
+                right: w * 0.06,
+                child: Text(
+                  BingoSquare.glyph(square.reward!),
+                  style: TextStyle(
+                    fontFamily: "Chess",
+                    fontSize: w * (compact ? 0.24 : 0.2),
+                    color: BingoTheme.gold.withValues(alpha: 0.85),
+                  ),
+                ),
               ),
           ],
         );

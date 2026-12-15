@@ -10,6 +10,7 @@ class BingoTheme {
   static const border = Color(0xFF3A3A3A);
   static const teal = Color(0xFF14C8B4); // match your selector's teal
   static const lime = Color(0xFF8BD02A);
+  static const gold = Color(0xFFFFC857);   // bonus-piece rewards (same gold as the hint badges)
   static const text = Color(0xFFE8E4DA); // warm off-white
   static const textDim = Color(0xFF9A978F);
   static const boardLight = Color(0xFFE8E4DA); // same warm off-white as text
