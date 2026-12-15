@@ -48,14 +48,14 @@ class _ChessBoardWidgetState extends State<ChessBoardWidget> {
     final hints = (widget.hintType == HintType.noHints)
         ? const <String, SquareHint>{}
         : computeHints(bingo, widget.model.userName, side: widget.hintSide);
-    final boardPx = widget.boardSize - ((widget.infoHeight + widget.borderWidth) * 2);
+    final boardPx = widget.boardSize - widget.borderWidth * 2;   // boardSize is the board's width; clocks go above and below
     final showPieces = widget.hintType != HintType.hintsOnly;
     return Container(
         decoration: BoxDecoration(
           border: (widget.borderWidth > 0) ? Border.all(color: Colors.white, width: widget.borderWidth) : null,
         ),
         width: widget.boardSize,
-        height: widget.boardSize,
+        height: boardPx + (widget.infoHeight + widget.borderWidth) * 2,
         child: Stack(children: [
           Center(child: Column(children: [
             PlayerClock(bingo, topColor, height: widget.infoHeight),

@@ -7,7 +7,9 @@ import 'bingo_game.dart';
 import 'bingo_hints.dart';
 import 'bingo_model.dart';
 import 'bingo_widget.dart';
+import 'game_layout.dart';
 import 'move_list.dart';
+import 'update_check.dart';
 
 enum HintType {
   noHints,hints,hintsOnly
@@ -33,49 +35,37 @@ class _GamePageState extends State<GamePage> {
     final otherCards = game.getOtherBoards(me);
     int? scoredBy(BingoCard c) => game.bingMate ? null : game.playerNamed(c.playerName)?.bingos;
 
-    final board = SizedBox(
-      width: 500,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          ChessBoardWidget(widget.model, 500, hintType: mode, hintSide: otherCards.isEmpty ? HintSide.mine : hintSide),
-          const SizedBox(height: 8),
-          MoveListWidget(game.moves, width: 500, height: 150),
-          const SizedBox(height: 8),
-          BingoButton('Resign', width: 120, height: 40, onTap: () => widget.model.areaCmd(GameMsg.resign)),
-          const SizedBox(height: 8),
-          HintModeSelector(value: mode, onChanged: (m) => setState(() => mode = m)),
-          const SizedBox(height: 8),
-          if (mode != HintType.noHints && otherCards.isNotEmpty) HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),        ],
-      ),
-    );
+    final hintSideNow = otherCards.isEmpty ? HintSide.mine : hintSide;
 
-    final cards = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (myCard != null) BingoBoardWidget(myCard, size: 360, scored: scoredBy(myCard)),
-        for (final other in otherCards) ...[
-          const SizedBox(height: 16),
-          BingoBoardWidget(other, size: 240, compact: true, scored: scoredBy(other)),
-        ],
-      ],
-    );
-
-    return LayoutBuilder(builder: (context, c) {
-      final wide = c.maxWidth > 950;
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Flex(
-            direction: wide ? Axis.horizontal : Axis.vertical,
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-            children: [board, const SizedBox(width: 24, height: 24), cards],
-          ),
+    return GameLayout(
+      board: (size) => ChessBoardWidget(widget.model, size,
+          infoHeight: size < 420 ? 30 : 36, hintType: mode, hintSide: hintSideNow),
+      primaryCard: myCard == null ? null : (w) => BingoBoardWidget(myCard, size: w, scored: scoredBy(myCard)),
+      secondaryCard: otherCards.isEmpty
+          ? null
+          : (w) => Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final other in otherCards) ...[
+                  if (other != otherCards.first) const SizedBox(height: 12),
+                  BingoBoardWidget(other, size: w, compact: true, scored: scoredBy(other)),
+                ],
+              ]),
+      moves: (w, h) => MoveListWidget(game.moves, width: w, height: h),
+      controls: (w) => Column(mainAxisSize: MainAxisSize.min, children: [
+        UpdateBanner(widget.model.updates, compact: true),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            BingoButton('Resign', width: 110, height: 38, onTap: () => widget.model.areaCmd(GameMsg.resign)),
+            HintModeSelector(value: mode, onChanged: (m) => setState(() => mode = m)),
+            if (mode != HintType.noHints && otherCards.isNotEmpty)
+              HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),
+          ],
         ),
-      );
-    });
+      ]),
+    );
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:flutter_chess_board/flutter_chess_board.dart';
 import 'bingo_pgn.dart';
 import 'dialogs.dart';
 import 'main.dart';
+import 'update_check.dart';
 
 class BingoModel extends ZugModel {
 
@@ -34,9 +35,11 @@ class BingoModel extends ZugModel {
   bool _archiveAppend = false;
   BingoReplay? replay;               // the game open in the replay viewer
   BingoUser? me;                     // this user's stats and rating, pushed by the server (userData)
+  late final UpdateChecker updates;  // notices when a newer client has been deployed
 
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
+    updates = UpdateChecker.forSite(webBaseUrl ?? "https://$domain/")..start();
     addFunctions({
       GameMsg.top : handleTop,
       GameMsg.goodCheck : handleGoodCheck,

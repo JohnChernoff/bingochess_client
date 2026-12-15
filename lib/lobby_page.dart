@@ -9,6 +9,7 @@ import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
 import 'main.dart';
+import 'update_check.dart';
 
 class BingoLobby extends StatefulWidget {
   final BingoModel model;
@@ -35,6 +36,7 @@ class _BingoLobbyState extends State<BingoLobby> {
   void initState() {
     super.initState();
     _loadConfig();
+    widget.model.updates.check();       // coming back to the lobby is a good moment to look
   }
 
   /// Changes a lobby setting and remembers it for next time.
@@ -334,6 +336,7 @@ class _BingoLobbyState extends State<BingoLobby> {
         mainAxisSize: MainAxisSize.min,
         children: [
 
+          UpdateBanner(widget.model.updates),
           const SizedBox(height: 16),
           const BingoWordmark(),
           const SizedBox(height: 10),

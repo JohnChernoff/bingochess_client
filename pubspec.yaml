@@ -46,6 +46,7 @@ dependencies:
     git: "https://github.com/JohnChernoff/flutter_chess_board"
     #path: "C:/Users/jac107/IdeaProjects/flutter/flutter_chess_board"
 
+  http: ^1.2.0           # already pulled in transitively; used for the update check
   chess: ^0.8.1          # already pulled in by flutter_chess_board; used directly for replays
   logging: ^1.2.0
   universal_html: ^2.2.4
