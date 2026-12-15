@@ -1,5 +1,9 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+
 project(bingochess_client LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change

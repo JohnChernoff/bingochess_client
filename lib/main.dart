@@ -32,8 +32,7 @@ void main() {
 
 class GameApp extends ZugApp {
   GameApp(super.model, super.appName, {super.key, super.logLevel = Level.INFO, super.noNavBar = true,
-    //super.primaryColor = Colors.greenAccent,
-    super.splashLandImgPath = "images/bingo_logo_land.png", super.splashPortImgPath = "images/bingo_logo_port.png"});
+    super.splashLandImgPath = "assets/images/bingo_logo_land.png", super.splashPortImgPath = "assets/images/bingo_logo_port.png"});
 
   @override
   Widget createMainPage(ZugModel model) => GamePage(model as BingoModel);
