@@ -7,6 +7,7 @@ import 'bingo_game.dart';
 import 'bingo_hints.dart';
 import 'bingo_model.dart';
 import 'bingo_widget.dart';
+import 'move_list.dart';
 
 enum HintType {
   noHints,hints,hintsOnly
@@ -39,6 +40,8 @@ class _GamePageState extends State<GamePage> {
         children: [
           const SizedBox(height: 8),
           ChessBoardWidget(widget.model, 500, hintType: mode, hintSide: otherCards.isEmpty ? HintSide.mine : hintSide),
+          const SizedBox(height: 8),
+          MoveListWidget(game.moves, width: 500, height: 150),
           const SizedBox(height: 8),
           BingoButton('Resign', width: 120, height: 40, onTap: () => widget.model.areaCmd(GameMsg.resign)),
           const SizedBox(height: 8),

@@ -29,6 +29,14 @@ enum BingoStyle {
   blank;
 }
 
+/// One ply of move history; bonus is e.g. "N@g1" when the move earned a piece.
+class MoveEntry {
+  final bool white;
+  final String san;
+  final String? bonus;
+  const MoveEntry(this.white, this.san, this.bonus);
+}
+
 class BingoSquare {
   final int checked;
   final String pieceType;
@@ -106,6 +114,7 @@ class BingoGame extends Area {
   bool bingMate = false;         // true = classic (first bingo wins); false = bingos earn bonus pieces
   int? seconds,incr;
   List<BingoCard> cards = [];
+  List<MoveEntry> moves = [];
   bool playing = false;
   List<BingoPlayer> players = [];
   ChessGame? chessGame;
@@ -151,6 +160,14 @@ class BingoGame extends Area {
         wName: white?.user.uName,
         wClock: white?.time,
       );
+    }
+
+    final moveData = data[BingoFields.moves];
+    if (moveData is List<dynamic>) {
+      moves = [
+        for (final m in moveData)
+          MoveEntry(m[BingoFields.side] == "w", m[BingoFields.san] as String, m[BingoFields.bonus] as String?)
+      ];
     }
 
     final playingData = data[BingoFields.playingGame];

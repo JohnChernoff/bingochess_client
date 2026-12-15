@@ -52,6 +52,8 @@ class BingoFields {
       oppTick = "oppTick",
       bingMate = "bingMate",
       botBingo = "botBingo",
+      bonus = "bonus",
+      moves = "moves",
       reward = "reward"
   ;
 }
