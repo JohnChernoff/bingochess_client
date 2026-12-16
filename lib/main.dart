@@ -16,7 +16,6 @@ import 'lobby_page.dart';
 //TODO: challenges
 
 enum BingoPage { generalOptions,help,games,replay }
-bool showIntro = true;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,10 +45,9 @@ class GameApp extends ZugApp {
 
   @override
   Widget createSplashPage(ZugModel model, {List<LoginType> allowedLoginTypes = LoginType.values}) {
-    if (showIntro) {
-      return IntroPage(model);
-    }
-    return super.createSplashPage(model, allowedLoginTypes: [LoginType.none,LoginType.lichess]);
+    final m = model as BingoModel;
+    if (m.showIntro) return IntroPage(m);
+    return super.createSplashPage(m, allowedLoginTypes: [LoginType.none,LoginType.lichess]);
   }
 
   @override

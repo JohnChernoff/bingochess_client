@@ -19,6 +19,7 @@ enum GameMsg {
   myGames,
   getGame,
   userData,
+  printCards,
 }
 
 class BingoFields {
@@ -62,6 +63,10 @@ class BingoFields {
       offset = "offset",
       rating = "rating",
       provisional = "provisional",
-      reward = "reward"
+      reward = "reward",
+      count = "count",
+      white = "white",
+      black = "black",
+      spares = "spares"
   ;
 }

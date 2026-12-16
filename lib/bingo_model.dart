@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:zug_utils/zug_dialogs.dart';
 import 'package:zugclient/zug_app.dart';
 import 'package:zugclient/zug_area.dart';
@@ -39,6 +40,9 @@ class BingoModel extends ZugModel {
   BingoUser? me;                     // this user's stats and rating, pushed by the server (userData)
   late final UpdateChecker updates;  // notices when a newer client has been deployed
 
+  static const introSeenKey = 'introSeen_v1';   // bump to show a new intro video to everyone once
+  late bool showIntro = !(prefs?.getBool(introSeenKey) ?? false);
+
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
     updates = UpdateChecker.forSite(webBaseUrl ?? "https://$domain/")..start();
@@ -57,6 +61,7 @@ class BingoModel extends ZugModel {
       GameMsg.myGames : handleMyGames,
       GameMsg.userData : handleUserData,
       GameMsg.getGame : handleGetGame,
+      GameMsg.printCards : (_) => false,   // answered through requestPrintCards' send(responseType:)
     });
     checkRedirect("lichess.org");
   }
@@ -164,6 +169,42 @@ class BingoModel extends ZugModel {
     if (pgn == null) return;
     replay = BingoReplay.parse(pgn);
     gotoPage(BingoPage.replay);
+  }
+
+  /// Called when the intro video ends or is skipped.
+  void finishIntro() {
+    showIntro = false;
+    prefs?.setBool(introSeenKey, true);
+    update();                          // rebuilds ZugHome, which now builds the real splash page
+  }
+
+  /// Shows the intro again; from the lobby, also gotoPage(PageType.splash).
+  void replayIntro() {
+    showIntro = true;
+    update();
+  }
+
+  /// Asks the server for [count] games' worth of cards for the given lobby config, to print,
+  /// each with [spares] fresh pairs (the server ignores spares under classic rules).
+  /// Returns null if the server didn't answer or rejected the config.
+  Future<List<PrintGame>?> requestPrintCards(Map<String, dynamic> config, int count, {int spares = 0}) async {
+    final raw = await send(GameMsg.printCards,
+        data: {...config, BingoFields.count: count, BingoFields.spares: spares},
+        responseType: GameMsg.printCards, timeout: 20000);
+    if (raw is! String || raw.isEmpty) return null;
+    final data = jsonDecode(raw)[fieldData];
+    final games = data?[BingoFields.games];
+    if (games is! List || games.isEmpty) return null;
+    final dim = (data[BingoFields.dim] ?? 5) as int;
+    BingoCard parse(List<dynamic> cells, String title) =>
+        BingoCard(null, [for (final c in cells) BingoSquare.fromData(c)], dim, title: title);
+    return [
+      for (final g in games)
+        PrintGame(parse(g[BingoFields.white], 'White'), parse(g[BingoFields.black], 'Black'), [
+          for (final (i, s) in ((g[BingoFields.spares] ?? const []) as List).indexed)
+            (parse(s[BingoFields.white], 'White - spare ${i + 1}'), parse(s[BingoFields.black], 'Black - spare ${i + 1}')),
+        ])
+    ];
   }
 
   void handleErrTurn(data) {

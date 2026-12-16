@@ -33,6 +33,7 @@ dependencies:
 
   video_player: ^2.9.0
   shared_preferences: ^2.3.0
+  pdf: ^3.11.0           # printable bingo cards
 
   zugclient:
     #git: "https://github.com/JohnChernoff/zugclient"

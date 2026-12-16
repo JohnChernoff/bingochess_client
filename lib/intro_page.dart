@@ -1,27 +1,15 @@
-// intro_page.dart — plays the BingoChess music video before the lobby.
-//
-// pubspec.yaml:
-//   dependencies:
-//     video_player: ^2.9.0
-//     shared_preferences: ^2.3.0
-//
-// Usage (e.g. in main.dart):
-//   home: IntroPage(next: () => const LobbyPage()),
+// intro_page.dart — plays the BingoChess music video before the splash page.
+// Whether it shows is decided by BingoModel.showIntro (see main.dart's createSplashPage).
 
-import 'package:bingochess_client/bingo_model.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
-import 'package:zugclient/zug_model.dart';
-import 'main.dart';
+import 'bingo_model.dart';
 
 const introUrl = 'https://bingochess.com/media/bingochess_intro.mp4';
-const _seenKey = 'introSeen_v1'; // bump to v2 if you release a new video
 
 class IntroPage extends StatefulWidget {
-  final ZugModel model;
-  final bool force; // true = show even if already seen (e.g. from a menu)
-  const IntroPage(this.model,{super.key, this.force = false});
+  final BingoModel model;
+  const IntroPage(this.model, {super.key});
 
   @override
   State<IntroPage> createState() => _IntroPageState();
@@ -36,21 +24,17 @@ class _IntroPageState extends State<IntroPage> {
   @override
   void initState() {
     super.initState();
-    print("IntroPage initState ${identityHashCode(this)}");
     _ctl = VideoPlayerController.networkUrl(Uri.parse(introUrl));
     _init();
   }
 
   Future<void> _init() async {
-    if (!widget.force) {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_seenKey) ?? false) return _leave();
-    }
     try {
       await _ctl.initialize();
       _ctl.addListener(_onTick);
       if (mounted) setState(() => _ready = true);
-    } catch (e) { print(e);
+    } catch (e) {
+      print("Intro video failed: $e");
       _leave(); // video unreachable: don't block the game
     }
   }
@@ -70,20 +54,15 @@ class _IntroPageState extends State<IntroPage> {
     _ctl.play();
   }
 
-  Future<void> _leave() async {
+  void _leave() {
     if (_left) return;
     _left = true;
-    //print("Leaving...");
-    showIntro = false;
     _ctl.pause();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_seenKey, true);
-    widget.model.update(); // rebuilds ZugHome -> createSplashPage -> real SplashPage
+    widget.model.finishIntro(); // flips showIntro, saves the pref, rebuilds ZugHome
   }
 
   @override
   void dispose() {
-    print("IntroPage dispose ${identityHashCode(this)}");
     _ctl.removeListener(_onTick);
     _ctl.dispose();
     super.dispose();
@@ -96,11 +75,11 @@ class _IntroPageState extends State<IntroPage> {
       body: Stack(children: [
         Center(
           child: _ready
-              ? IgnorePointer(
-            child: AspectRatio(
-                aspectRatio: _ctl.value.aspectRatio,
-                child: VideoPlayer(_ctl)),
-          )
+              ? IgnorePointer( // the HTML <video> element would otherwise eat taps
+                  child: AspectRatio(
+                      aspectRatio: _ctl.value.aspectRatio,
+                      child: VideoPlayer(_ctl)),
+                )
               : const CircularProgressIndicator(),
         ),
         if (_ready && !_started)
@@ -122,7 +101,7 @@ class _IntroPageState extends State<IntroPage> {
             left: 16, right: 16, bottom: 8,
             child: VideoProgressIndicator(_ctl, allowScrubbing: true),
           ),
-        Positioned(
+        Positioned( // last, so it stays on top
           top: 16, right: 16,
           child: TextButton(
             onPressed: _leave,

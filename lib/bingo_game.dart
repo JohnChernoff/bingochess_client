@@ -21,6 +21,13 @@ class BingoCard {
   }
 }
 
+/// One printed game: the opening pair, plus fresh pairs to swap in after a bingo (modern rules).
+class PrintGame {
+  final BingoCard white, black;
+  final List<(BingoCard, BingoCard)> spares;
+  const PrintGame(this.white, this.black, this.spares);
+}
+
 enum BingoStyle {
   simple,
   cross,
@@ -57,6 +64,14 @@ class BingoSquare {
 
   BingoSquare(this.chessSqr, this.pieceType, this.checked, {this.reward})
       : label = glyph(pieceType) + chessSqr.toLowerCase();
+
+  /// One cell of a card as the server sends it (BingoPlayer.cardToJSON, CardPrinter).
+  factory BingoSquare.fromData(dynamic square) => BingoSquare(
+    square[BingoFields.square] == "NONE" ? "?" : square[BingoFields.square],
+    square[BingoFields.pieceType] == "NONE" ? "" : square[BingoFields.pieceType],
+    square[BingoFields.checked] ?? 0,
+    reward: square[BingoFields.reward] as String?,
+  );
 
   bool get isChecked => checked > 0;
 }
@@ -195,12 +210,7 @@ class BingoGame extends Area {
         List<BingoSquare> sqrList = [];
         List<dynamic> squareList = cardData[BingoFields.squares];
         for (dynamic square in squareList) {
-          sqrList.add(BingoSquare(
-            square[BingoFields.square] == "NONE" ? "?" : square[BingoFields.square],
-            square[BingoFields.pieceType] == "NONE" ? "" : square[BingoFields.pieceType],
-            square[BingoFields.checked],
-            reward: square[BingoFields.reward] as String?,
-          ));
+          sqrList.add(BingoSquare.fromData(square));
         }
         cards.add(BingoCard(UniqueName.fromData(cardData[fieldUniqueName]), sqrList,gameConfigs[BingoFields.boardSize] as int));
       }

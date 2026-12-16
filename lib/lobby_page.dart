@@ -9,6 +9,7 @@ import 'bingo_fields.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
 import 'main.dart';
+import 'print_cards.dart';
 import 'update_check.dart';
 
 class BingoLobby extends StatefulWidget {
@@ -406,6 +407,16 @@ class _BingoLobbyState extends State<BingoLobby> {
     ].where((x) => x.isNotEmpty).join('  ·  ');
   }
 
+  /// The settings that shape a printed card, in plain ASCII (the PDF's built-in font has no '·').
+  String _printSummary() {
+    final diffName = widget.diffMap.where((e) => e.$3 == diff).map((e) => e.$1).firstOrNull ?? '';
+    return [
+      'Style: ${_styleLabel(style)}',
+      if (diffName.isNotEmpty) 'Difficulty: $diffName',
+      bonusPieces ? 'Modern (bingos earn bonus pieces)' : 'Classic (first bingo wins)',
+    ].join('   |   ');
+  }
+
   /// Card style, clock, difficulty and rule toggles, folded behind a single header line.
   Widget optionsPanel() {
     return ConstrainedBox(
@@ -522,6 +533,8 @@ class _BingoLobbyState extends State<BingoLobby> {
                 onTap: () => m.gotoPage(BingoPage.help)),
             BingoButton('Discord', width: 140, height: 44,
                 onTap: _openDiscord),
+            BingoButton('Print Cards', width: 140, height: 44,
+                onTap: () => showPrintCards(context, m, config, _printSummary())),
           ],
         ),
       ],
