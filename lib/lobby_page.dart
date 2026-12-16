@@ -160,13 +160,50 @@ class _BingoLobbyState extends State<BingoLobby> {
       runSpacing: 12,
       alignment: WrapAlignment.center,
       children: [
-        _toggle('Bonus pieces',
-            bonusPieces ? 'Bingo earns a piece and a new card' : 'First bingo wins',
-            bonusPieces, (v) => _update(() => bonusPieces = v)),
+        _rulesTile(),
         _toggle('Bot plays bingo',
             botBingo ? 'The bot has a card too' : 'The bot just plays chess',
             botBingo, (v) => _update(() => botBingo = v)),
       ],
+    );
+  }
+
+  /// Classic (first bingo wins) or Modern (a bingo earns a piece and a new card).
+  Widget _rulesTile() {
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: BingoTheme.surface,
+        border: Border.all(color: BingoTheme.teal.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(BingoTheme.radius),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          const Text('Rules', style: TextStyle(fontWeight: FontWeight.bold, color: BingoTheme.text)),
+          const Spacer(),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              backgroundColor: BingoTheme.surface,
+              foregroundColor: BingoTheme.textDim,
+              selectedBackgroundColor: BingoTheme.teal.withValues(alpha: 0.15),
+              selectedForegroundColor: BingoTheme.teal,
+              side: const BorderSide(color: BingoTheme.border),
+            ),
+            segments: const [
+              ButtonSegment(value: false, label: Text('Classic')),
+              ButtonSegment(value: true, label: Text('Modern')),
+            ],
+            selected: {bonusPieces},
+            onSelectionChanged: (s) => _update(() => bonusPieces = s.first),
+          ),
+        ]),
+        const SizedBox(height: 2),
+        Text(bonusPieces ? 'A bingo earns a piece and a new card' : 'First bingo wins',
+            style: const TextStyle(fontSize: 12, color: BingoTheme.textDim)),
+      ]),
     );
   }
 
@@ -365,7 +402,7 @@ class _BingoLobbyState extends State<BingoLobby> {
       _styleLabel(style),
       diffName,
       '${millis ~/ 60}+$inc',
-      bonusPieces ? 'Bonus pieces' : 'First bingo wins',
+      bonusPieces ? 'Modern' : 'Classic',
     ].where((x) => x.isNotEmpty).join('  ·  ');
   }
 

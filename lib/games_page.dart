@@ -124,7 +124,7 @@ class _GameRow extends StatelessWidget {
               ),
             ]),
           ),
-          if (g['mode'] == 'bonus')
+          if (g['mode'] == 'modern' || g['mode'] == 'bonus')   // 'bonus' = games saved before the rename
             Padding(
               padding: const EdgeInsets.only(right: 14),
               child: Text('★ $myBingos–$theirBingos', style: const TextStyle(color: BingoTheme.gold)),

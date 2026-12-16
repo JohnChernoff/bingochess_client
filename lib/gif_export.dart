@@ -145,7 +145,7 @@ class _GifExportDialogState extends State<_GifExportDialog> {
                     style: const TextStyle(color: BingoTheme.text)),
               ),
             ]),
-            Text('$total frames (~${seconds.round()} seconds)',
+            Text('$total frames, about ${seconds.round()} s long. Bonus moves stay up a little longer.',
                 style: const TextStyle(color: BingoTheme.textDim, fontSize: 12)),
           ],
           if (_stage == _Stage.rendering) ...[
