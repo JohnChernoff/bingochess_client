@@ -9,6 +9,7 @@ import 'package:zugclient/zug_model.dart';
 import 'bingo_model.dart';
 import 'game_page.dart';
 import 'games_page.dart';
+import 'intro_page.dart';
 import 'replay_page.dart';
 import 'lobby_page.dart';
 
@@ -44,7 +45,7 @@ class GameApp extends ZugApp {
 
   @override
   Widget createSplashPage(ZugModel model, {List<LoginType> allowedLoginTypes = LoginType.values}) {
-    return super.createSplashPage(model, allowedLoginTypes: [LoginType.none,LoginType.lichess]);
+    return IntroPage(next: () => super.createSplashPage(model, allowedLoginTypes: [LoginType.none,LoginType.lichess]));
   }
 
   @override

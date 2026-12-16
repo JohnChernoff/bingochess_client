@@ -35,7 +35,7 @@ class GamesPage extends StatelessWidget {
                         child: model.archiveLoading
                             ? const CircularProgressIndicator(color: BingoTheme.teal)
                             : Text(model.isGuest()
-                                    ? 'Guest games aren\'t saved.\nLog in with lichess or Google to keep your games.'
+                                    ? 'Guest games aren\'t saved.\nLog in with lichess to keep your games.'
                                     : 'No saved games yet.',
                                 textAlign: TextAlign.center, style: const TextStyle(color: BingoTheme.textDim)),
                       )
