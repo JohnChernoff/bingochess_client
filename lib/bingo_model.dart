@@ -12,6 +12,8 @@ import 'bingo_pgn.dart';
 import 'dialogs.dart';
 import 'main.dart';
 import 'update_check.dart';
+import 'gif_export.dart';
+import 'package:zugclient/zug_option.dart';
 
 class BingoModel extends ZugModel {
 
@@ -40,6 +42,9 @@ class BingoModel extends ZugModel {
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
     updates = UpdateChecker.forSite(webBaseUrl ?? "https://$domain/")..start();
+    loadOptions([
+      (BingoOpt.gifMsPerMove, ZugOption(800, min: 200, max: 3000, inc: 100, label: "GIF speed (ms per move)")),
+    ]);
     addFunctions({
       GameMsg.top : handleTop,
       GameMsg.goodCheck : handleGoodCheck,
