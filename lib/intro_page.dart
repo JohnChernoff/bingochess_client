@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'bingo_model.dart';
 
-const introUrl = 'https://bingochess.com/media/bingochess_intro.mp4';
+const introUrl = 'https://bingochess.com/media/bingochess_intro_short.mp4';
 
 class IntroPage extends StatefulWidget {
   final BingoModel model;
