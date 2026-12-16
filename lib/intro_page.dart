@@ -8,17 +8,20 @@
 // Usage (e.g. in main.dart):
 //   home: IntroPage(next: () => const LobbyPage()),
 
+import 'package:bingochess_client/bingo_model.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+import 'package:zugclient/zug_model.dart';
+import 'main.dart';
 
 const introUrl = 'https://bingochess.com/media/bingochess_intro.mp4';
 const _seenKey = 'introSeen_v1'; // bump to v2 if you release a new video
 
 class IntroPage extends StatefulWidget {
-  final Widget Function() next;
+  final ZugModel model;
   final bool force; // true = show even if already seen (e.g. from a menu)
-  const IntroPage({super.key, required this.next, this.force = false});
+  const IntroPage(this.model,{super.key, this.force = false});
 
   @override
   State<IntroPage> createState() => _IntroPageState();
@@ -33,6 +36,7 @@ class _IntroPageState extends State<IntroPage> {
   @override
   void initState() {
     super.initState();
+    print("IntroPage initState ${identityHashCode(this)}");
     _ctl = VideoPlayerController.networkUrl(Uri.parse(introUrl));
     _init();
   }
@@ -46,7 +50,7 @@ class _IntroPageState extends State<IntroPage> {
       await _ctl.initialize();
       _ctl.addListener(_onTick);
       if (mounted) setState(() => _ready = true);
-    } catch (_) {
+    } catch (e) { print(e);
       _leave(); // video unreachable: don't block the game
     }
   }
@@ -67,22 +71,19 @@ class _IntroPageState extends State<IntroPage> {
   }
 
   Future<void> _leave() async {
-    if (_left || !mounted) return;
+    if (_left) return;
     _left = true;
+    //print("Leaving...");
+    showIntro = false;
     _ctl.pause();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_seenKey, true);
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(PageRouteBuilder(
-      pageBuilder: (_, __, ___) => widget.next(),
-      transitionsBuilder: (_, a, __, child) =>
-          FadeTransition(opacity: a, child: child),
-      transitionDuration: const Duration(milliseconds: 600),
-    ));
+    widget.model.update(); // rebuilds ZugHome -> createSplashPage -> real SplashPage
   }
 
   @override
   void dispose() {
+    print("IntroPage dispose ${identityHashCode(this)}");
     _ctl.removeListener(_onTick);
     _ctl.dispose();
     super.dispose();
@@ -95,23 +96,26 @@ class _IntroPageState extends State<IntroPage> {
       body: Stack(children: [
         Center(
           child: _ready
-              ? AspectRatio(
-              aspectRatio: _ctl.value.aspectRatio,
-              child: VideoPlayer(_ctl))
+              ? IgnorePointer(
+            child: AspectRatio(
+                aspectRatio: _ctl.value.aspectRatio,
+                child: VideoPlayer(_ctl)),
+          )
               : const CircularProgressIndicator(),
         ),
         if (_ready && !_started)
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(
-                iconSize: 96,
-                color: Colors.white,
-                icon: const Icon(Icons.play_circle_fill),
-                onPressed: _play,
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _play,
+              child: const Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.play_circle_fill, size: 96, color: Colors.white),
+                  Text('Play intro',
+                      style: TextStyle(color: Colors.white70, fontSize: 18)),
+                ]),
               ),
-              const Text('Play intro',
-                  style: TextStyle(color: Colors.white70, fontSize: 18)),
-            ]),
+            ),
           ),
         if (_started)
           Positioned(

@@ -63,6 +63,8 @@ if (-not (Test-Path $versionFile)) { throw 'build\web\version.json is missing - 
 $built = Get-Content $versionFile -Raw | ConvertFrom-Json
 $version = if ($built.build_number) { "$($built.version)+$($built.build_number)" } else { $built.version }
 
+cp config/defaults.ini build/web/assets/defaults.ini
+
 # 2. Pack and upload (one archive: nothing gets skipped, renamed or half-copied on the way)
 $archive = Join-Path $env:TEMP 'bingochess-web.tgz'
 Remove-Item $archive -ErrorAction SilentlyContinue
