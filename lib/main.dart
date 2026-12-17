@@ -51,6 +51,19 @@ class GameApp extends ZugApp {
   }
 
   @override
+  Duration pageTransition(Enum page) => switch (page) {
+    BingoPage.replay => const Duration(milliseconds: 2000),
+    PageType.main    => const Duration(milliseconds: 400),
+    _                => super.pageTransition(page),
+  };
+
+  @override
+  Duration pageExit(Enum page) => switch (page) {
+    BingoPage.replay => const Duration(milliseconds: 400),
+    _                => super.pageTransition(page),
+  };
+
+  @override
   List<ZugPage> stockPages() {
     final pages = super.stockPages();
     pages.add(

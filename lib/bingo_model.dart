@@ -194,7 +194,9 @@ class BingoModel extends ZugModel {
     replay = BingoReplay.parse(pgn);
     replayFlipped = _iAmBlack(replay!);
     postgame = true;
-    gotoPage(BingoPage.replay);
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (postgame && currentPage == PageType.main) gotoPage(BingoPage.replay);
+    });
   }
 
   void handleGetGame(data) {

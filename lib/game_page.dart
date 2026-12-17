@@ -64,7 +64,6 @@ class _GamePageState extends State<GamePage> {
               HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),
           ],
         ),
-        RematchPanel(widget.model)
       ]),
     );
   }
