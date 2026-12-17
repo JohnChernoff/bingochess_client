@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
@@ -7,7 +6,7 @@ import 'bingo_game.dart';
 import 'bingo_model.dart';
 import 'bingo_pgn.dart';
 import 'bingo_widget.dart';
-import 'game_page.dart';
+import 'dialogs.dart';
 import 'main.dart';
 import 'game_layout.dart';
 import 'gif_export.dart';
