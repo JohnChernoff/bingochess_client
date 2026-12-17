@@ -55,6 +55,14 @@ class BingoModel extends ZugModel {
   static const introSeenKey = 'introSeen_v1';   // bump to show a new intro video to everyone once
   late bool showIntro = !(prefs?.getBool(introSeenKey) ?? false);
   RematchOffer? rematch;
+  bool replayFlipped = false;
+  /// The PGN names players "name@source" (server's pgnName); bots have no "@source".
+  bool _iAmBlack(BingoReplay r) {
+    final me = userName;
+    print("Black: ${r.black}");
+    print("${me?.name}@${me?.source.name}");
+    return me != null && r.black == "${me.name}@${me.source.name}";
+  }
 
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
@@ -176,14 +184,15 @@ class BingoModel extends ZugModel {
     final playing = currentGame.playerNamed(userName) != null;   // or however BingoGame finds a seat
     if (playing) {
       if (winner == null) {
-        playAudio(coolClip, clip: true, pauseCurrentTrack: false);           // draw: pick a sound you like
+        //playAudio(coolClip, clip: true, pauseCurrentTrack: false);           // draw: pick a sound you like
       } else if (winner.eq(userName)) {
-        playAudio(coolClip, clip: true).then((_) => playAudio(victoryClip, clip: true));
+        //playAudio(coolClip, clip: true).then((_) => playAudio(victoryClip, clip: true));
       } else {
-        playAudio(defeatClip, clip: true, pauseCurrentTrack: false);
+        //playAudio(defeatClip, clip: true, pauseCurrentTrack: false);
       }
     }
     replay = BingoReplay.parse(pgn);
+    replayFlipped = _iAmBlack(replay!);
     postgame = true;
     gotoPage(BingoPage.replay);
   }
@@ -192,6 +201,7 @@ class BingoModel extends ZugModel {
     final pgn = data[BingoFields.pgn] as String?;
     if (pgn == null) return;
     replay = BingoReplay.parse(pgn);
+    replayFlipped = _iAmBlack(replay!);
     postgame = false;
     gotoPage(BingoPage.replay);
   }

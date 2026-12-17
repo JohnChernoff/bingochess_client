@@ -7,6 +7,7 @@ import 'bingo_game.dart';
 import 'bingo_model.dart';
 import 'bingo_pgn.dart';
 import 'bingo_widget.dart';
+import 'game_page.dart';
 import 'main.dart';
 import 'game_layout.dart';
 import 'gif_export.dart';
@@ -30,7 +31,16 @@ class _ReplayPageState extends State<ReplayPage> {
   BingoReplay? get replay => widget.model.replay;
 
   @override
+  void initState() {
+    super.initState();
+    widget.model.addListener(_onModel);
+  }
+
+  void _onModel() { if (mounted) setState(() {}); }
+
+  @override
   void dispose() {
+    widget.model.removeListener(_onModel);
     _board.dispose();
     super.dispose();
   }
@@ -49,6 +59,7 @@ class _ReplayPageState extends State<ReplayPage> {
     if (!identical(r, _shown)) {     // a new game was opened: start from the final position
       _shown = r;
       _index = r.frames.length - 1;
+      _flipped = widget.model.replayFlipped;
       final fen = r.frames[_index].fen;
       WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _board.loadFen(fen); });   // not during build
     }
@@ -128,13 +139,18 @@ class _ReplayPageState extends State<ReplayPage> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(r.error!, style: const TextStyle(color: Color(0xFFE0605A), fontSize: 12)),
           ),
+        const SizedBox(height: 8),
+        RematchPanel(widget.model),
       ]),
     );
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Row(children: [
-        BingoButton('My Games', icon: Icons.arrow_back, width: 160, height: 40,
+        widget.model.postgame
+            ? BingoButton('Lobby', icon: Icons.arrow_back, width: 160, height: 40,
+            onTap: widget.model.leavePostgame)
+            : BingoButton('My Games', icon: Icons.arrow_back, width: 160, height: 40,
             onTap: () => widget.model.gotoPage(BingoPage.games)),
         const SizedBox(width: 16),
         Expanded(
