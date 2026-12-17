@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:zug_utils/zug_dialogs.dart';
 import 'package:zugclient/zug_app.dart';
 import 'package:zugclient/zug_area.dart';
@@ -15,6 +18,15 @@ import 'main.dart';
 import 'update_check.dart';
 import 'gif_export.dart';
 import 'package:zugclient/zug_option.dart';
+
+class RematchOffer {
+  final ValueNotifier<bool?> canceller;
+  final DateTime deadline;
+  final String areaId;
+  Timer? timer;
+  RematchOffer(this.canceller, this.deadline, this.areaId);
+  int get secondsLeft => max(0, deadline.difference(DateTime.now()).inSeconds);
+}
 
 class BingoModel extends ZugModel {
 
@@ -42,6 +54,7 @@ class BingoModel extends ZugModel {
 
   static const introSeenKey = 'introSeen_v1';   // bump to show a new intro video to everyone once
   late bool showIntro = !(prefs?.getBool(introSeenKey) ?? false);
+  RematchOffer? rematch;
 
   BingoModel(super.domain, super.port, super.remoteEndpoint, super.prefs, {super.localServer, super.javalinServer}) {
     modelName = "BingoClient";
@@ -53,14 +66,13 @@ class BingoModel extends ZugModel {
       GameMsg.top : handleTop,
       GameMsg.goodCheck : handleGoodCheck,
       GameMsg.badCheck : handleBadCheck,
-      GameMsg.victory : handleVictory,
-      GameMsg.defeat : handleDefeat,
       GameMsg.newMove : handleNewMove,
       GameMsg.errNotTurn : handleErrTurn,
       GameMsg.reward : handleReward,
       GameMsg.myGames : handleMyGames,
       GameMsg.userData : handleUserData,
       GameMsg.getGame : handleGetGame,
+      GameMsg.gameOver : handleGameOver,
       GameMsg.printCards : (_) => false,   // answered through requestPrintCards' send(responseType:)
     });
     checkRedirect("lichess.org");
@@ -73,6 +85,12 @@ class BingoModel extends ZugModel {
 
   @override
   void handleJoin(MsgData data) {}
+
+  @override
+  void handlePart(MsgData data) {
+    if (rematch?.areaId == data[fieldAreaID]) _clearRematch();
+    super.handlePart(data);
+  }
 
   @override
   void handleStart(MsgData data, {autoSwitch = true}) {
@@ -96,21 +114,6 @@ class BingoModel extends ZugModel {
   void handleBadCheck(data) { //print("Playing Bad Check");
     if (currentArea == getOrCreateArea(data)) {
       playAudio(doinkClip, clip: true, pauseCurrentTrack: false);
-    }
-  }
-
-  void handleVictory(data) {
-    if (currentArea == getOrCreateArea(data)) {
-      playAudio(coolClip,clip: true).then((onValue) { //print("Next...");
-        playAudio(victoryClip, clip: true).then((onData) { //print("finished clips");
-        });
-      });
-    }
-  }
-
-  void handleDefeat(data) {
-    if (currentArea == getOrCreateArea(data)) {
-      playAudio(defeatClip,clip: true,pauseCurrentTrack: false);
     }
   }
 
@@ -164,11 +167,39 @@ class BingoModel extends ZugModel {
 
   void openGame(int id) => send(GameMsg.getGame, data: {BingoFields.id: id});
 
+  bool postgame = false;
+
+  void handleGameOver(data) {
+    final pgn = data[BingoFields.pgn] as String?;
+    if (pgn == null || currentArea != getOrCreateArea(data)) return;
+    final winner = data[fieldOccupant] != null ? UniqueName.fromData(data[fieldOccupant]) : null;
+    final playing = currentGame.playerNamed(userName) != null;   // or however BingoGame finds a seat
+    if (playing) {
+      if (winner == null) {
+        playAudio(coolClip, clip: true, pauseCurrentTrack: false);           // draw: pick a sound you like
+      } else if (winner.eq(userName)) {
+        playAudio(coolClip, clip: true).then((_) => playAudio(victoryClip, clip: true));
+      } else {
+        playAudio(defeatClip, clip: true, pauseCurrentTrack: false);
+      }
+    }
+    replay = BingoReplay.parse(pgn);
+    postgame = true;
+    gotoPage(BingoPage.replay);
+  }
+
   void handleGetGame(data) {
     final pgn = data[BingoFields.pgn] as String?;
     if (pgn == null) return;
     replay = BingoReplay.parse(pgn);
+    postgame = false;
     gotoPage(BingoPage.replay);
+  }
+
+  void leavePostgame() {
+    if (rematch != null) answerRematch(false);
+    postgame = false;
+    gotoPage(PageType.lobby);
   }
 
   /// Called when the intro video ends or is skipped.
@@ -222,21 +253,43 @@ class BingoModel extends ZugModel {
 
   @override
   void handleResponseRequest(MsgData data) {
-    super.handleResponseRequest(data);                     // registers the canceller
+    super.handleResponseRequest(data);                       // registers the canceller
     final type = data[fieldResponseType] as String;
     if (type == BingoFields.confRematch) {
-      final canceller = dialogTracker[type];                 // grab it now, the handlers remove it later
-      final timeout = (data[fieldTimeout] ?? 20) as int;
-      ZugDialogs.confirm("Rematch?",
-          canceller: canceller, confirmStr: "Rematch", cancelStr: "Leave", seconds: timeout)
-          .then((ok) {
-        if (canceller?.value == null) {                      // null means the user clicked; otherwise the server closed it
-          areaCmd(ClientMsg.response,data: {
-            fieldResponseType : BingoFields.confRematch,
-            fieldResponse : ok
-          });
-        }
+      final canceller = dialogTracker[type]!;
+      final secs = (data[fieldTimeout] ?? 20) as int;
+      final offer = RematchOffer(canceller, DateTime.now().add(Duration(seconds: secs)),data[fieldAreaID] ?? currentArea.id);
+      offer.timer = Timer(Duration(seconds: secs), () => answerRematch(false)); // same as the old dialog timing out
+      canceller.addListener(() {                             // the server closed it
+        if (rematch == offer) _clearRematch();
       });
+      rematch?.timer?.cancel();
+      rematch = offer;                                       // processNextMsg calls notifyListeners() after this
+    }
+  }
+
+  void answerRematch(bool ok) {
+    final offer = rematch;
+    if (offer == null) return;
+    _clearRematch();
+    areaCmd(ClientMsg.response, id: offer.areaId, data: {
+      fieldResponseType: BingoFields.confRematch,
+      fieldResponse: ok,
+    });
+  }
+
+  void _clearRematch() {
+    rematch?.timer?.cancel();
+    rematch = null;
+    notifyListeners();
+  }
+
+  @override
+  void handleUpdateArea(MsgData data) {
+    super.handleUpdateArea(data);
+    if (postgame && data[BingoFields.playingGame] == true && getOrCreateArea(data) == currentArea) {
+      postgame = false;
+      gotoPage(PageType.main);
     }
   }
 

@@ -64,6 +64,7 @@ class _GamePageState extends State<GamePage> {
               HintSideSelector(value: hintSide, onChanged: (hs) => setState(() => hintSide = hs)),
           ],
         ),
+        RematchPanel(widget.model)
       ]),
     );
   }
@@ -129,6 +130,32 @@ class HintSideSelector extends StatelessWidget {
       ],
       selected: {value},
       onSelectionChanged: (s) => onChanged(s.first),
+    );
+  }
+}
+
+class RematchPanel extends StatelessWidget {
+  final BingoModel model;
+  const RematchPanel(this.model, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final offer = model.rematch;
+    if (offer == null) return const SizedBox.shrink();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          StreamBuilder(                                   // ticks the countdown once a second
+            stream: Stream.periodic(const Duration(seconds: 1)),
+            builder: (_, __) => Text("Rematch? (${offer.secondsLeft}s)"),
+          ),
+          const SizedBox(width: 12),
+          FilledButton(onPressed: () => model.answerRematch(true), child: const Text("Rematch")),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: () => model.answerRematch(false), child: const Text("Leave")),
+        ]),
+      ),
     );
   }
 }
