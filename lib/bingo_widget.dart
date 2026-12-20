@@ -22,23 +22,37 @@ class BingoBoardWidget extends StatelessWidget {
   final bool showHeader;
   final bool compact;
   final int? scored;             // bingos scored this game (reward mode); null hides the chip
+  final bool onTurn;
 
   const BingoBoardWidget(this.card,
-      {super.key, this.size = 360, this.showHeader = true, this.compact = false, this.scored});
+      {super.key, this.size = 360, this.showHeader = true, this.compact = false, this.scored, this.onTurn = false});
 
   @override
   Widget build(BuildContext context) {
     final lines = card.completedLines();
     final winning = lines.expand((l) => l).toSet();
     final checkedCount = card.getChecked().length;
+    final basePad = compact ? 8.0 : 12.0;
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
       width: size,
-      padding: EdgeInsets.all(compact ? 8 : 12),
+      padding: EdgeInsets.all(onTurn ? basePad - 1 : basePad),   // offsets the thicker border so the grid doesn't shift
       decoration: BoxDecoration(
         color: BingoTheme.surface,
-        border: Border.all(color: BingoTheme.border),
+        border: Border.all(
+          color: onTurn ? BingoTheme.teal : BingoTheme.border,
+          width: onTurn ? 2 : 1,
+        ),
         borderRadius: BorderRadius.circular(BingoTheme.radius),
+        boxShadow: [
+          BoxShadow(
+            color: onTurn ? BingoTheme.teal.withValues(alpha: 0.45) : Colors.transparent,
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

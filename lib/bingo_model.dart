@@ -43,6 +43,8 @@ class BingoModel extends ZugModel {
   AssetSource dingClip = AssetSource("audio/clips/ding.mp3");
   AssetSource doinkClip = AssetSource("audio/clips/doink.mp3");
   AssetSource moveClip = AssetSource("audio/clips/move.mp3");
+  AssetSource themeTrack = AssetSource("audio/tracks/theme.mp3");
+
 
   static const int archivePageSize = 20;
   List<MsgData> archive = [];        // the user's saved games, newest first (no PGN text)
@@ -140,6 +142,7 @@ class BingoModel extends ZugModel {
     me = null;                         // a different account may have just logged in
     final ok = await super.loggedIn(data);
     requestUserData();                 // the server also pushes this at login; asking covers any ordering
+    playAudio(themeTrack);
     return ok;
   }
 

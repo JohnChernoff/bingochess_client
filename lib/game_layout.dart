@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:zugclient/zug_chat.dart';
 import 'bingo_butt.dart';
 
 /// Lays out a board, two bingo cards, a move list and a row of controls to fit the space available.
@@ -18,6 +19,7 @@ class GameLayout extends StatefulWidget {
   final Widget Function(double width, double height) moves;
   final Widget Function(double width) controls;           // buttons under the board
   final String secondaryLabel;
+  final ZugChat? chat;
 
   const GameLayout({
     super.key,
@@ -27,6 +29,7 @@ class GameLayout extends StatefulWidget {
     this.primaryCard,
     this.secondaryCard,
     this.secondaryLabel = 'Opponent',
+    this.chat
   });
 
   static const double wideBreak = 1050, mediumBreak = 700;
@@ -73,6 +76,18 @@ class _GameLayoutState extends State<GameLayout> {
     final size = _boardFor(w - 2 * side - 2 * gap - 2 * pad, h);
     final colH = h.isFinite ? max(h - 2 * pad, size + clockH) : size + clockH + controlsH;
 
+    final left = SizedBox(
+      width: side,
+      height: colH,
+      child: Column(children: [
+        if (widget.primaryCard != null) ...[
+          widget.primaryCard!(side),
+          const SizedBox(height: gap),
+        ],
+        Expanded(child: widget.chat ?? const SizedBox.shrink()),
+      ]),
+    );
+
     final right = SizedBox(
       width: side,
       height: colH,
@@ -93,7 +108,7 @@ class _GameLayoutState extends State<GameLayout> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: side, child: widget.primaryCard?.call(side) ?? const SizedBox()),
+          left,
           const SizedBox(width: gap),
           _boardColumn(size),
           const SizedBox(width: gap),

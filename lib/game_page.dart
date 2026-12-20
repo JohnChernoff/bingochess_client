@@ -1,5 +1,8 @@
 import 'package:bingochess_client/chess_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_chess_board/flutter_chess_board.dart';
+import 'package:zugclient/zug_chat.dart';
+import 'package:zugclient/zug_fields.dart';
 import 'package:zugclient/zug_user.dart';
 import 'bingo_butt.dart';
 import 'bingo_fields.dart';
@@ -31,6 +34,7 @@ class _GamePageState extends State<GamePage> {
   Widget build(BuildContext context) {
     final BingoGame game = widget.model.currentGame;
     final UniqueName? me = widget.model.userName;
+    final onTurn = game.getPlayerBySide(game.chessGame?.getTurn() ?? PlayerColor.white)?.user.uName == widget.model.userName;
     final myCard = game.getBoardsByUser(me).firstOrNull;
     final otherCards = game.getOtherBoards(me);
     int? scoredBy(BingoCard c) => game.bingMate ? null : game.playerNamed(c.playerName)?.bingos;
@@ -40,7 +44,7 @@ class _GamePageState extends State<GamePage> {
     return GameLayout(
       board: (size) => ChessBoardWidget(widget.model, size,
           infoHeight: size < 420 ? 30 : 36, hintType: mode, hintSide: hintSideNow),
-      primaryCard: myCard == null ? null : (w) => BingoBoardWidget(myCard, size: w, scored: scoredBy(myCard)),
+      primaryCard: myCard == null ? null : (w) => BingoBoardWidget(myCard, size: w, scored: scoredBy(myCard),onTurn: onTurn),
       secondaryCard: otherCards.isEmpty
           ? null
           : (w) => Column(mainAxisSize: MainAxisSize.min, children: [
@@ -65,6 +69,12 @@ class _GamePageState extends State<GamePage> {
           ],
         ),
       ]),
+      chat: ZugChat(widget.model, fixedScope: MessageScope.area,
+        backgroundColor: BingoTheme.surface,
+        cmdBkgColor: BingoTheme.surfaceHover,
+        accentColor: BingoTheme.boardDark,
+        filterServerMsgs: true,
+      )
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart' as cb;
+import 'package:zugclient/zug_chat.dart';
 import 'bingo_butt.dart';
 import 'bingo_game.dart';
 import 'bingo_model.dart';
@@ -141,6 +142,7 @@ class _ReplayPageState extends State<ReplayPage> {
         const SizedBox(height: 8),
         RematchPanel(widget.model),
       ]),
+      //chat: ZugChat(widget.model)
     );
 
     final header = Padding(

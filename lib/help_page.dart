@@ -54,12 +54,12 @@ class HelpPage extends StatelessWidget {
                         'moved to) that automatically appears on the vacated square of the piece you just moved.'),
                   ]),
 
-                  const _Para('There are several different starting configurations currently - it is recommended '
-                      'to start with the simplest and then try the fancy ones where you have to move a specific '
-                      'piece to a square in order to check it off your card.'),
+                  const _Para('There are several different starting configurations - it is recommended '
+                      'to start with the simplest and then try the fancy ones where you sometimes must move a '
+                      'specific piece in order to check a square off your card.'),
 
                   const _Para('Especially fun right now is trying to beat BingoBot (a close cousin of Stockfish), '
-                      'who is blithefully unaware of the rules of bingo chess and simply makes the best pure chess '
+                      'who is blithefully unaware of the rules of bingo chess and makes the best pure chess '
                       'move it can, which, as it turns out, can be a surprisingly effective strategy.'),
 
                   const _Para('You can also seek for a game or challenge your friends.'),
