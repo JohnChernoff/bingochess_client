@@ -12,10 +12,11 @@ import 'games_page.dart';
 import 'intro_page.dart';
 import 'replay_page.dart';
 import 'lobby_page.dart';
+import 'tutorial_page.dart';
 
 //TODO: challenges
 
-enum BingoPage { generalOptions,help,games,replay }
+enum BingoPage { generalOptions,help,games,replay,tutorial }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,6 +72,9 @@ class GameApp extends ZugApp {
     pages.add(ZugPage(const Icon(Icons.help), (model) => HelpPage(model),type: BingoPage.help));
     pages.add(ZugPage(const Icon(Icons.history), (model) => GamesPage(model as BingoModel),type: BingoPage.games));
     pages.add(ZugPage(const Icon(Icons.replay), (model) => ReplayPage(model as BingoModel),type: BingoPage.replay));
+    pages.add(ZugPage(const Icon(Icons.school), (model) => TutorialPage(
+        onExit: () => model.gotoPage(PageType.lobby),
+        onSound: (model as BingoModel).playTutorialSound),type: BingoPage.tutorial));
     return pages;
   }
 

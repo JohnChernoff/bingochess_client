@@ -15,6 +15,7 @@ import 'package:flutter_chess_board/flutter_chess_board.dart';
 import 'bingo_pgn.dart';
 import 'dialogs.dart';
 import 'main.dart';
+import 'tutorial_page.dart';
 import 'update_check.dart';
 import 'gif_export.dart';
 import 'package:zugclient/zug_option.dart';
@@ -107,6 +108,14 @@ class BingoModel extends ZugModel {
     super.handleStart(data,autoSwitch: true);
     playAudio(AssetSource("audio/tracks/game_start.mp3"));
   }
+
+  void playTutorialSound(TutorialSound sound) => playAudio(switch (sound) {
+    TutorialSound.move => moveClip,
+    TutorialSound.tick => dingClip,
+    TutorialSound.wrong => doinkClip,
+    TutorialSound.bingo => coolClip,
+    TutorialSound.victory => victoryClip,
+  }, clip: true, pauseCurrentTrack: false);
 
   void handleTop(data) {
     playAudio(AssetSource("audio/tracks/bingo_high_score.mp3"));
