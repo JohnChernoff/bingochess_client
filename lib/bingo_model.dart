@@ -55,7 +55,7 @@ class BingoModel extends ZugModel {
   late final UpdateChecker updates;  // notices when a newer client has been deployed
 
   static const introSeenKey = 'introSeen_v1';   // bump to show a new intro video to everyone once
-  late bool showIntro = !(prefs?.getBool(introSeenKey) ?? false);
+  late bool showIntro = true; //!(prefs?.getBool(introSeenKey) ?? false);
   RematchOffer? rematch;
   bool replayFlipped = false;
   /// The PGN names players "name@source" (server's pgnName); bots have no "@source".
